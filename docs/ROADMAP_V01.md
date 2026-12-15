@@ -1,6 +1,6 @@
 # Darkula v0.1 Roadmap
 
-> **Status: complete.** PRs 1–16 are recorded as delivered against the v0.1 scope and synthetic Fake World integration. v0.1 completion does **not** mean production readiness or live Tor collection. For the successor planning proposal, see [Darkula v0.2 Roadmap](ROADMAP_V02.md).
+> **Status: complete.** PRs 1–16 are recorded as delivered against the v0.1 scope and synthetic Fake World integration. v0.1 completion does **not** mean production readiness or live Tor collection. For the successor, see the [completed v0.2 Phase 1 history](ROADMAP_V02_PHASE_1.md) and the [Codegrinder-executable Phase 2 roadmap](ROADMAP_V02_PHASE_2.md).
 
 This roadmap sequences the architecture established by PR 1. PR boundaries after PR 1 are planning targets and may be refined by detailed plans and fresh-main review.
 

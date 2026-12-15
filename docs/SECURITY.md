@@ -75,7 +75,7 @@ Real illicit-source crawling is outside the initial Fake World development loop.
 
 ## v0.2 planned security requirements (not delivered in v0.1)
 
-See [v0.2 Roadmap](ROADMAP_V02.md). These are **design constraints and future acceptance tests**, not assertions of implemented protections.
+See [v0.2 Roadmap](ROADMAP_V02_PHASE_2.md). These are **design constraints and future acceptance tests**, not assertions of implemented protections.
 
 **Discovery is tainted data, not authority.** Third-party registry records, extracted hyperlinks, semantic source names, advertised mirrors, and LLM-produced classifications must be treated as untrusted claims. Normalize/validate locators, preserve provenance, reject unsupported schemes and unsafe URL forms, and separate candidate admission from bounded reconnaissance and explicit promotion. No discovered URL may be immediately followed just because a registry or scraped page supplies it. A name-only reference remains unresolved. Provider licenses, terms and rate limits must be reviewed before ingestion.
 

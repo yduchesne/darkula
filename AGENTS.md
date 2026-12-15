@@ -1,10 +1,10 @@
 # Darkula Coding-Agent Guide
 
 ## Purpose
-Darkula is a secure, evidence-oriented source discovery, crawling, content-extraction, and source-assessment platform. v0.1 prioritizes the generic crawling framework; multi-tenancy and product-specific commercial capabilities are later concerns.
+Darkula is a secure, evidence-oriented source discovery, crawling, content-extraction, and source-assessment platform. Darkula is a reusable open-source framework without end-user accounts or multi-tenancy. v0.1 established the crawler and Fake World; v0.2 Phase 1 established structured discovery, qualification and controlled HTTPS, while Phase 2 implements the remaining capabilities.
 
 ## Required reading
-Before changing architecture or domain behavior, read docs/ARCHITECTURE.md, docs/DOMAIN_MODEL.md, docs/SECURITY.md, docs/TESTING.md, docs/EVALUATIONS.md, docs/OBSERVABILITY.md, docs/CONFIGURATION.md, docs/FAKE_WORLD.md, and docs/ROADMAP_V01.md.
+Before changing architecture or domain behavior, read docs/ARCHITECTURE.md, docs/DOMAIN_MODEL.md, docs/SECURITY.md, docs/TESTING.md, docs/EVALUATIONS.md, docs/OBSERVABILITY.md, docs/CONFIGURATION.md, docs/FAKE_WORLD.md, docs/ROADMAP_V01.md, docs/ROADMAP_V02_PHASE_1.md, docs/ROADMAP_V02_PHASE_2.md, docs/V02_ARCHITECTURE_DECISIONS.md, docs/DETAILED_PR_PLAN_AUTHORING_GUIDE.md and docs/CODEGRINDER.md.
 
 ## Architectural invariants
 - Distinguish agents from deterministic services. ReconAgent and SourceAnalyst reason; SourceCollectionService, crawler execution, normalization, and Content Extraction are services/infrastructure.
@@ -166,3 +166,12 @@ Darkula is a Python 3.14 project managed by `uv` with a `src/` layout. Reproduce
 
 ## ATI reuse
 Agentic Threat Investigator (ATI) is an implementation reference for compatible patterns including configuration layering, DataStream, LlmClient/FakeLlmClient, OTEL conventions, and eval/test fixture reuse. Darkula must remain self-contained: inspect fresh ATI main before deliberately reusing a pattern; do not create an undocumented runtime dependency on ATI.
+
+## Codegrinder v0.2 Phase 2 execution boundaries
+
+- `docs/ROADMAP_V02_PHASE_2.md` is the executable roadmap, and `docs/ROADMAP_V02_PHASE_1.md` is trusted completed history. Do not attempt to reconcile or reimplement PRs 17–20.
+- `grind.toml` selects Darkula's detailed authoring guide explicitly. This guide and the current v0.2 architectural decisions are binding; generic seeded templates do not override Darkula architecture.
+- PLAN, REPLAN, REVIEW and BLOCKER steps are read-only. Only the authorized CODE stage modifies source files; Codegrinder owns commits, branches, publication, host-only verification, CI and merge.
+- A low-reasoning coding agent must execute the approved implementation plan and exact decision matrix. Unforeseen security, persistence, egress or domain architecture choices require STOP rather than an improvised workaround.
+- Agent-owned local Checks are mandatory before handoff; `host-only:` checks are implemented if necessary but must run via independent VERIFY, not inside the coding agent sandbox. No ordinary gate may access live public HTTPS or Tor endpoints.
+- The historical v0.2 L20 live-smoke gap is disclosed, not a reason to re-run the Phase 1 roadmap; do not report live production readiness without executed operator-approved evidence.

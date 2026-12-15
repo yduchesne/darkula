@@ -1,11 +1,11 @@
 # Darkula Architecture
 
 ## Purpose and scope
-Darkula v0.1 is a generic secure framework for discovering sources, qualifying them, collecting them repeatedly, normalizing hostile content, extracting structured facts, and assessing source value. Multi-tenancy and product-specific commercial features are intentionally deferred.
+Darkula v0.1 is a generic secure framework for discovering sources, qualifying them, collecting them repeatedly, normalizing hostile content, extracting structured facts, and assessing source value. User accounts, multi-tenancy and product-specific commercial features are not part of the current reusable open-source Darkula framework.
 
-## v0.2 extension — source discovery foundation (PRs 17–19 delivered), remaining capabilities planned
+## v0.2 extension — PRs 17–20 completed, Phase 2 capabilities planned
 
-> **Status.** PR 17 delivers the v0.2 *discovery/provenance foundation*: the immutable `DiscoveryObservation` domain, conservative locator validation, additive PostgreSQL persistence through versioned stored functions/UnitOfWork, orthogonal access-pending evidence, and an immutable atomic `QualificationDecision` persistence primitive. PR 18 delivers one bounded, read-only RansomLook registry adapter, provider-neutral one-shot polling with a durable CAS checkpoint, and a deterministic Fake World source-registry transport; it persists **observations and poll checkpoints only**. PR 19 delivers the explicit post-ingest **candidate admission** step: an additive admission ledger and normalized-locator slot, exact/conservative reconciliation against managed endpoints and legacy candidates, evidence-only possible-mirror suggestions, a default-deny versioned RansomLook registry qualification rule, and provenance-aware integration with the existing `ReconCoordinator` for genuine `AGENT_RECON` decisions. PRs 20–27 remain **planned**: no real HTTPS/Tor crawling, credential provisioning/validation, promotion workflow, or MonitoringProfile is implemented. The v0.1 architecture and PR 1–16 delivered sections remain the implementation baseline; the authoritative sequencing is in [v0.2 Roadmap](ROADMAP_V02.md).
+> **Status.** PR 17 delivers the v0.2 *discovery/provenance foundation*: the immutable `DiscoveryObservation` domain, conservative locator validation, additive PostgreSQL persistence through versioned stored functions/UnitOfWork, orthogonal access-pending evidence, and an immutable atomic `QualificationDecision` persistence primitive. PR 18 delivers one bounded, read-only RansomLook registry adapter, provider-neutral one-shot polling with a durable CAS checkpoint, and a deterministic Fake World source-registry transport; it persists **observations and poll checkpoints only**. PR 19 delivers the explicit post-ingest **candidate admission** step: an additive admission ledger and normalized-locator slot, exact/conservative reconciliation against managed endpoints and legacy candidates, evidence-only possible-mirror suggestions, a default-deny versioned RansomLook registry qualification rule, and provenance-aware integration with the existing `ReconCoordinator` for genuine `AGENT_RECON` decisions. PRs 21–27 remain **planned**: no real HTTPS/Tor crawling, credential provisioning/validation, promotion workflow, or MonitoringProfile is implemented. The v0.1 architecture and PR 1–16 delivered sections remain the implementation baseline; the authoritative sequencing is in [v0.2 Roadmap](ROADMAP_V02_PHASE_2.md).
 
 ### Upstream discovery and admission
 
@@ -158,7 +158,7 @@ The previous proposal to include a monitoring-profile ID in ObjectStore paths is
 
 v0.2 adds a minimal profile API and operator-facing management interfaces while maintaining **no user accounts or multitenancy**. Deployment policy must protect any externally exposed HTTP API at the perimeter; absence of user accounts does not imply Internet-public unrestricted administration. All source and profile effects remain governed by explicit policies, short UnitOfWork transactions, stored-function-only production SQL, the outbox where asynchronous, bounded concurrency, idempotency, and content-free OTEL.
 
-See [Domain Model](DOMAIN_MODEL.md), [Security](SECURITY.md), [Testing](TESTING.md), and the [v0.2 Roadmap](ROADMAP_V02.md) for planned contracts and release gates.
+See [Domain Model](DOMAIN_MODEL.md), [Security](SECURITY.md), [Testing](TESTING.md), and the [v0.2 Roadmap](ROADMAP_V02_PHASE_2.md) for planned contracts and release gates.
 
 ## Primary flow (v0.1 delivered baseline)
 

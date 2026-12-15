@@ -2,7 +2,7 @@
 
 ## v0.2 planned evaluation additions
 
-The completed v0.1 Fake World evaluation foundation remains the baseline. [v0.2](ROADMAP_V02.md) plans source-discovery and profile-matching evaluations; none are implemented by the roadmap documentation PR.
+The completed v0.1 Fake World evaluation foundation remains the baseline. [v0.2](ROADMAP_V02_PHASE_2.md) plans source-discovery and profile-matching evaluations; their Phase 2 acceptance and measurable outcomes remain future work.
 
 - Structured registry quality: valid locator rate, distinct source yield, changed-record recovery, provider provenance, and duplicate observations.
 - Reconciliation: accepted known endpoints, rejected false aliases/mirrors, false-positive candidate rates, and auditability of candidate status transitions.

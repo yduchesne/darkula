@@ -1,0 +1,51 @@
+# Darkula Codegrinder configuration. Use from the repository root.
+# Phase 1 historical PRs 17-20 are trusted; only Phase 2 is executable.
+[plan.roadmap]
+path = "docs/ROADMAP_V02_PHASE_2.md"
+
+# Explicit selection: Darkula's retained and updated detailed authoring guide.
+[plan.guide]
+path = "docs/DETAILED_PR_PLAN_AUTHORING_GUIDE.md"
+
+[workflow]
+merge_mode = "auto"
+
+[prompts]
+directory = ".codegrinder/prompts"
+lookup = "first"
+
+[logging]
+level = "INFO"
+max_bytes = 10485760
+backup_count = 5
+stdout = true
+files = true
+
+# Exact model availability is checked by Codegrinder's CLI preflight.
+# Planning, review and blocker handling must be read-only.
+[steps.plan]
+adapter = "codex"
+model = "gpt-6-sol"
+reasoning_effort = "xhigh"
+max_attempts = 12
+
+# No Codex coding fallback: use Pi/DeepSeek only.
+[steps.code]
+adapter = "pi"
+provider = "deepseek"
+model = "deepseek-flash"
+reasoning_effort = "high"
+max_attempts = 12
+timeout_seconds = 14400
+
+# Unconfigured blocker inherits effective planning model/settings.
+[steps.review]
+adapter = "codex"
+model = "gpt-6-sol"
+reasoning_effort = "high"
+max_attempts = 12
+
+[authentication]
+check_interval_seconds = 300
+check_timeout_seconds = 20
+check_before_each_step = true

@@ -1,8 +1,8 @@
 # Darkula Testing Strategy
 
-## v0.2 planned acceptance and test boundaries
+## v0.2 delivered Phase 1 and planned Phase 2 acceptance boundaries
 
-The completed v0.1 integration suite uses controlled Fake World sources. PR 17's discovery/provenance tests and PR 19's candidate-admission/qualification tests are delivered (see [PR 17 testing status](#pr-17-testing-status--discovery-foundation) and [PR 19 testing status](#pr-19-testing-status--candidate-admission-and-policy-routed-qualification)); the remaining requirements below are **planned** for [v0.2](ROADMAP_V02.md).
+The completed v0.1 integration suite uses controlled Fake World sources. PR 17's discovery/provenance tests and PR 19's candidate-admission/qualification tests are delivered (see [PR 17 testing status](#pr-17-testing-status--discovery-foundation) and [PR 19 testing status](#pr-19-testing-status--candidate-admission-and-policy-routed-qualification)); the additional requirements below are **planned** for [v0.2 Phase 2](ROADMAP_V02_PHASE_2.md).
 
 - **Discovery contract/persistence:** deterministic registry fixtures; malformed/unresolvable locators; provider evidence and provenance retention; replay/race idempotency; stable candidate identity without URI-equals-Source assumptions.
 - **Source reconciliation:** duplicates from separate feeds, changed provider records, aliases/mirrors, malicious claims, rejected candidates, and failed imports. No automatic source merge or promotion.

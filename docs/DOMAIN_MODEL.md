@@ -298,7 +298,7 @@ PR 17 delivers the executable discovery/provenance domain, additive
 PostgreSQL persistence, and the atomic qualification persistence primitive.
 PR 18 delivers bounded registry observation ingestion and a durable poll
 checkpoint, still without candidate admission. See
-[v0.2 Roadmap](ROADMAP_V02.md) and [Architecture](ARCHITECTURE.md).
+[v0.2 Roadmap](ROADMAP_V02_PHASE_2.md) and [Architecture](ARCHITECTURE.md).
 
 The v0.1 semantics of `SourceCandidate`, `Source`, `SourceEndpoint`,
 `ReconAssessment`, `CollectionPolicy`, content artifacts, and

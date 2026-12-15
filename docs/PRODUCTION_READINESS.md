@@ -1,6 +1,6 @@
 # Darkula v0.1 Production-Readiness Register
 
-> **Scope:** This is the completed v0.1 **local** readiness register, not an assertion that Darkula is deployable against live Internet/Tor targets. The [v0.2 roadmap](ROADMAP_V02.md) proposes discovery, controlled HTTPS/Tor collection, MonitoringProfiles, and further qualification; those capabilities remain **planned** until separately implemented and verified. This register must be updated at the v0.2 release gate, not preemptively marked green.
+> **Scope:** This is the completed v0.1 **local** readiness register, not a claim of deployability against live Internet/Tor targets. [v0.2 Phase 1](ROADMAP_V02_PHASE_1.md) completed discovery ingestion, candidate admission/qualification and controlled default-off public HTTPS with offline acceptance, while [Phase 2](ROADMAP_V02_PHASE_2.md) covers Tor/onion, recursive discovery, profiles, authenticated collection and integrated release qualification. Operator-approved PR 20 live HTTPS smoke remains unrun. Update this register with actual acceptance evidence at the Phase 2 release gate; never mark unverified readiness green.
 
 This document distinguishes what PR 16 **verified on a local, single-node
 system** from acceptable v0.1 limitations and the work that must happen before
