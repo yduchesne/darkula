@@ -38,8 +38,9 @@ dependencies = [
   "httpx>=0.28,<0.29",
   # LangSmith agent-observability adapter (PR 15). Provider SDK types stay
   # inside the infrastructure adapter; the application boundary never sees
-  # them. Bounded to a verified Python-3.14-compatible range.
-  "langsmith>=0.14,<0.15",
+  # them. The 0.16.11+ line replaces vulnerable transitive orjson with
+  # meteorjson; future lock updates must preserve this security property.
+  "langsmith>=0.16.11,<0.17",
   # Official OTLP/HTTP span+metric exporter (PR 16). SDK/exporter types stay
   # inside darkula.telemetry; application/domain code only uses OTEL APIs
   # and Darkula decorators. Bounded to the verified SDK minor range.

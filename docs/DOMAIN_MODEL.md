@@ -1,5 +1,7 @@
 # Darkula Domain Model
 
+> **Current model vs projected design:** Classes and persistent schemas documented as delivered here reflect the implemented v0.1/Phase 1 code. Planned Phase 2 `OperatorActionRequest`, `SourcePromotionService`, `MonitoringProfile`, and external `SecretResolver` contracts are **not yet implemented**; see [projected Phase 2 domain and workflows](architecture/phase2/README.md). D27-D will reconcile only verified models back into this canonical document.
+
 This document defines semantic concepts, not a relational schema.
 
 ## PR 4 frozen status
@@ -298,7 +300,7 @@ PR 17 delivers the executable discovery/provenance domain, additive
 PostgreSQL persistence, and the atomic qualification persistence primitive.
 PR 18 delivers bounded registry observation ingestion and a durable poll
 checkpoint, still without candidate admission. See
-[v0.2 Roadmap](ROADMAP_V02.md) and [Architecture](ARCHITECTURE.md).
+[v0.2 Roadmap](ROADMAP_V02_PHASE_2.md) and [Architecture](ARCHITECTURE.md).
 
 The v0.1 semantics of `SourceCandidate`, `Source`, `SourceEndpoint`,
 `ReconAssessment`, `CollectionPolicy`, content artifacts, and

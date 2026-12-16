@@ -6,9 +6,9 @@
 
 Darkula is an agentic Dark Web monitoring platform. It uses specialized AI agents together with deterministic collection and extraction services to discover and evaluate useful sources, collect them repeatedly, and turn their content into structured intelligence. The platform is designed to look for signals such as network indicators, domains and URLs, online identities, threat actors and malware, organizations and people, leaked or compromised credentials and access, cryptocurrency addresses, geographic references, relationships, and changes in the activity or relevance of a source. Because Dark Web pages and files must be treated as potentially hostile, Darkula is designed so that browsing and dangerous content handling happen inside tightly restricted, disposable sandboxes; the rest of the platform works from constrained outputs rather than giving AI agents unrestricted access to the Dark Web.
 
-See [Architecture](docs/ARCHITECTURE.md) for the authoritative architecture description.
+See [Architecture](docs/ARCHITECTURE.md) for the **currently implemented** architecture, [projected Phase 2 architecture](docs/architecture/phase2/README.md) for planned components, and [Codegrinder operations](docs/CODEGRINDER.md) for the v0.2 Phase 2 development workflow.
 
-> **Status (November 2026):** The **v0.1 roadmap (PRs 1–16) is complete**, with verified local integration of source persistence, secure sandboxed crawling, reconnaissance, collection scheduling, normalization, extraction, source analysis, evaluation, Redpanda messaging, and OTEL against the **synthetic Fake World**. PRs 17–18 deliver the v0.2 discovery foundation: immutable `DiscoveryObservation` provenance and a bounded, default-off, read-only RansomLook registry importer with a durable poll checkpoint. This is **not yet a live Tor/Internet collector or a production-ready deployment**, and candidate admission/qualification remains PR 19. [v0.2 planning](docs/ROADMAP_V02.md) covers structured and recursive source discovery, controlled real-world HTTPS/Tor collection, MonitoringProfiles, and programmatic access.
+> **Status (December 2026):** The v0.1 roadmap (PRs 1–16) and [v0.2 Phase 1](docs/ROADMAP_V02_PHASE_1.md) (PRs 17–20) are **completed**. Delivered v0.2 capabilities include immutable discovery provenance, bounded RansomLook registry polling, candidate admission/qualification and default-off, explicitly authorized public HTTPS crawling. Remaining Tor/onion, recursive/semantic discovery, durable operator-action approvals, Source promotion/activation, MonitoringProfile and authenticated collection work is in the [Codegrinder-executable Phase 2 roadmap](docs/ROADMAP_V02_PHASE_2.md). PR 20 offline checks passed; operator-approved live L20 tests remain unrun. This is not a claim of live dark-web or production readiness.
 
 ## How Darkula works
 
@@ -43,9 +43,9 @@ Source assessment
 
 The agents do not autonomously roam the Dark Web. Collection is bounded by explicit policies and budgets, and the coordinator—not an agent—owns the final decisions about what work is authorized.
 
-For v0.2, sufficiently complete, non-conflicting candidate records from explicitly approved structured registries may be **qualified deterministically**, without invoking ReconAgent. Ambiguous or untrusted records instead require authorized agent reconnaissance or remain pending. Both routes retain evidence and decision provenance, and neither authorizes collection or promotes a source automatically. PR 18 currently provides only the bounded registry **observation import and checkpoint**; candidate creation is PR 19. Live registry access is opt-in and default-off (`scripts/darkula_registry_poll.py --provider ransomlook --live` plus both enable flags).
+For v0.2, sufficiently complete, non-conflicting candidate records from explicitly approved structured registries may be **qualified deterministically**, without invoking ReconAgent. Ambiguous or untrusted records instead require authorized agent reconnaissance or remain pending. Both routes retain evidence and decision provenance, and neither authorizes collection or promotes a source automatically. PR 18 provides the bounded registry **observation import and checkpoint**, and completed PR 19 provides candidate admission/qualification. PR 20 adds a separate, default-off, operator-approved public HTTPS crawler. Live registry access is opt-in and default-off (`scripts/darkula_registry_poll.py --provider ransomlook --live` plus both enable flags).
 
-For authenticated external sources in the planned v0.2 release, an operator must **create/obtain accounts and provision credentials manually**. Darkula will track authentication readiness separately from source qualification: sources requiring credentials remain visible as `CREDENTIALS_PENDING` rather than being rejected, and protected collection requires independently validated access before it can resume. Darkula itself has no user accounts or multitenancy. See [v0.2 Roadmap](docs/ROADMAP_V02.md).
+For authenticated external sources in the planned v0.2 release, an operator must **create/obtain accounts and provision credentials manually**. Darkula will track authentication readiness separately from source qualification: sources requiring credentials remain visible as `CREDENTIALS_PENDING` rather than being rejected, and protected collection requires independently validated access before it can resume. Darkula itself has no user accounts or multitenancy. See [v0.2 Roadmap](docs/ROADMAP_V02_PHASE_2.md).
 
 ## Security model
 
@@ -113,7 +113,12 @@ These boundaries allow deterministic test implementations to exercise applicatio
 - [Security](docs/SECURITY.md): Describes the threat model and security boundaries.
 - [Evaluations](docs/EVALUATIONS.md): Describes evaluation strategy for model-backed behavior.
 - [v0.1 Roadmap](docs/ROADMAP_V01.md): Records the completed PR 1–16 scope.
-- [v0.2 Roadmap](docs/ROADMAP_V02.md): PRs 17–18 (discovery provenance and bounded registry polling) delivered; candidate admission, real-world collection, and MonitoringProfile work remain planned.
+- [v0.2 Phase 1](docs/ROADMAP_V02_PHASE_1.md): Completed historical PRs 17–20, trusted without Codegrinder replay.
+- [v0.2 Phase 2](docs/ROADMAP_V02_PHASE_2.md): Codegrinder execution roadmap of 26 pending work items DPOD-A through D27-D, starting with Podman lifecycle and disk-safety prerequisites, followed by DOP and DPM.
+- [Projected Phase 2 architecture](docs/architecture/phase2/README.md): Approved future design, **not** current implementation; canonical documentation will be reconciled at final D27-D.
+- [Projected Podman resource management](docs/architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md): DPOD-A/B teardown, safe reclamation and storage guard; **not yet implemented**.
+- [Codegrinder operations](docs/CODEGRINDER.md): Project configuration, prompt/guide resolution, validation and run workflow.
+- [v0.2 architectural decisions](docs/V02_ARCHITECTURE_DECISIONS.md): Binding requirements across both phases.
 - [Production Readiness](docs/PRODUCTION_READINESS.md): Verified local capabilities and gaps before production deployment.
 
 ## License
