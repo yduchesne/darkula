@@ -4,6 +4,8 @@
 
 > **Scope:** This is the completed v0.1 **local** readiness register, not a claim of deployability against live Internet/Tor targets. [v0.2 Phase 1](ROADMAP_V02_PHASE_1.md) completed discovery ingestion, candidate admission/qualification and controlled default-off public HTTPS with offline acceptance, while [Phase 2](ROADMAP_V02_PHASE_2.md) covers Tor/onion, recursive discovery, profiles, authenticated collection and integrated release qualification. Operator-approved PR 20 live HTTPS smoke remains unrun. Update this register with actual acceptance evidence at the Phase 2 release gate; never mark unverified readiness green.
 
+**Podman storage readiness remains unqualified:** current integration teardown does not report every cleanup failure, recover all crash-left resources, or bound retained image/build-cache disk growth. Planned DPOD-A/B host-only gates under [projected Podman resource management](architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md) must pass before unattended Codegrinder use; do not claim fully automated reclaim or run global prune on a shared host.
+
 This document distinguishes what PR 16 **verified on a local, single-node
 system** from acceptable v0.1 limitations and the work that must happen before
 any production deployment. It is a gap register, not a production-readiness

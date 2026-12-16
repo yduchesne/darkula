@@ -2,6 +2,10 @@
 
 **DESIGN ONLY.** No current Darkula Tor deployment is implied by this document.
 
+## Dependency: approved Podman host resource safety
+
+D21-A cannot start until DPOD-A/B have been merged and their host-only rootless Podman checks have passed. Safe shared Tor provisioning requires no ignored cleanup failures, verified run ownership and sufficient disk capacity, as specified in [projected Podman resource management](PODMAN_RESOURCE_MANAGEMENT.md). This requirement is independent of the unfinished Codegrinder fixture roadmap.
+
 ## Deployment decision: shared Tor, isolated crawl execution
 
 One operator-managed, **persistent shared Tor service** runs as a Darkula-owned restricted service. Its Tor data directory/guard state persist across crawling runs and service restarts, with no unrelated sensitive host mounts. Operators provision a labeled, dedicated Tor egress network and configure a SOCKS endpoint reachable only from Darkula's restricted network topology. No SOCKS listener is published on the host, and the crawler has no Tor network membership.

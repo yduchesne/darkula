@@ -169,12 +169,18 @@ Agentic Threat Investigator (ATI) is an implementation reference for compatible 
 
 ## Codegrinder v0.2 Phase 2 execution boundaries
 
-- `docs/ROADMAP_V02_PHASE_2.md` is the executable 24-item roadmap, and `docs/ROADMAP_V02_PHASE_1.md` is trusted completed history. Do not attempt to reconcile or reimplement PRs 17–20.
+- `docs/ROADMAP_V02_PHASE_2.md` is the executable 26-item roadmap, and `docs/ROADMAP_V02_PHASE_1.md` is trusted completed history. Do not attempt to reconcile or reimplement PRs 17–20.
 - `grind.toml` selects Darkula's detailed authoring guide explicitly. This guide and the current v0.2 architectural decisions are binding; generic seeded templates do not override Darkula architecture.
 - PLAN, REPLAN, REVIEW and BLOCKER steps are read-only. Only the authorized CODE stage modifies source files; Codegrinder owns commits, branches, publication, host-only verification, CI and merge.
 - A low-reasoning coding agent must execute the approved implementation plan and exact decision matrix. Unforeseen security, persistence, egress or domain architecture choices require STOP rather than an improvised workaround.
 - Agent-owned local Checks are mandatory before handoff; `host-only:` checks are implemented if necessary but must run via independent VERIFY, not inside the coding agent sandbox. No ordinary gate may access live public HTTPS or Tor endpoints.
 - The historical v0.2 L20 live-smoke gap is disclosed, not a reason to re-run the Phase 1 roadmap; do not report live production readiness without executed operator-approved evidence.
+
+## Podman host-resource safety (projected DPOD-A/DPOD-B)
+
+- The first Phase 2 PRs are DPOD-A and DPOD-B, before D21-A. See `docs/architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md` for binding teardown, ownership, disk budget, safe image reclamation and host-only acceptance.
+- Existing cleanup scripts remove named resources but may suppress teardown failures and do not reclaim image/build cache. Until DPOD passes VERIFY, do not claim that repeated Podman tests cannot exhaust the host disk.
+- Never globally prune a shared Podman store or remove pinned, foreign, actively referenced, leased or ownership-unknown resources. Unknown provenance requires STOP and an actionable report.
 
 ## Projected Phase 2 documentation protocol
 

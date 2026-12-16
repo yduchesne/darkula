@@ -2,6 +2,10 @@
 
 **DESIGN ONLY — NOT CURRENT IMPLEMENTATION.** These are the agreed Phase 2 contracts. Current delivered behavior ends at Phase 1 (PRs 17–20). References to services and flows below are planned deliverables, not claims that their classes or tables exist yet.
 
+## Podman host-safety prerequisite
+
+**Before D21 Tor work:** DPOD-A and DPOD-B must qualify exact-owned, non-silent teardown, orphan recovery, bounded image reclamation, disk usage reporting and a safe low-space STOP. No ordinary Darkula test may globally prune an unowned/shared Podman store. The new [projected Podman resource contract](PODMAN_RESOURCE_MANAGEMENT.md) remains independent of Codegrinder's unfinished fixture framework.
+
 ## Source lifecycle and authorization
 
 ```text

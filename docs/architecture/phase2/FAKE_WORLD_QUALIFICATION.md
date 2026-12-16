@@ -2,6 +2,10 @@
 
 **DESIGN ONLY.** Existing Fake World and real offline infrastructure are delivered; additional scenarios and acceptance listed here are planned. Reuse `src/darkula/testing/fake_world/`, `tests/integration/`, the existing real Podman/Chromium harness, real PostgreSQL and real Redpanda. No second fake architecture or test-only production code.
 
+## Prerequisite: Podman lifecycle and disk safety
+
+DPOD-A/B precede D21-A and must qualify clean teardown and safe recovery on real rootless Podman, then safe image retention/reclamation and storage-reserve refusal. Use the specifically declared host-only scripts and sanitized Codegrinder `result.json` evidence; do not prune shared builder caches. D27-C/D27-D repeat these as inherited regressions. See [projected Podman resource-management design](PODMAN_RESOURCE_MANAGEMENT.md).
+
 ## Two separate release qualification levels
 
 **Level 1 — v0.2 functionally complete (required for the Phase 2 roadmap):**

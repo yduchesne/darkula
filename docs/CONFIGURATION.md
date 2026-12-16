@@ -4,6 +4,8 @@
 
 > **v0.2 status:** Historical Phase 1 PRs 17–20 are completed (see [Phase 1](ROADMAP_V02_PHASE_1.md)); the [Phase 2 roadmap](ROADMAP_V02_PHASE_2.md) covers Tor/onion transport, recursive/semantic discovery, MonitoringProfiles and authorized authenticated collection. PR 18 registry polling, PR 19 candidate qualification and PR 20 default-off controlled public HTTPS configuration are already delivered; do not describe them as unimplemented. Live HTTPS/Tor access is not authorized merely by a discovered candidate. Secrets for future authenticated sources must be provisioned manually and scoped to approved Source/endpoints, and an opaque credential reference alone never implies READY.
 
+> **Projected Podman storage controls (not configurable yet):** DPOD-B will define explicit rootless graphroot free-space reserves and safe image-retention policy. Until that work is delivered, there is no Darkula disk-budget config or authorization for global Podman prune. See [projected DPOD architecture](architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md).
+
 ## PR 4 status — layered resolution + PostgreSQL fields
 
 PR 3 implemented the full layered Pydantic Settings resolution in

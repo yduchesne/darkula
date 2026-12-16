@@ -2,6 +2,8 @@
 
 > **Current safeguards vs projected Phase 2:** PR20's default-off public HTTPS controls are implemented. Shared Tor, per-crawl SOCKS identities, operator approval queues, credentials via external SecretResolver and access-state revocation enforcement remain **approved proposed architecture**, not current controls. Their security boundaries and adversarial tests are under [projected Phase 2 architecture](architecture/phase2/README.md). No proposed protection is a production-readiness claim.
 
+> **Podman storage security (PROJECTED):** Existing exact-owned cleanup does not constitute comprehensive disk-space management. DPOD-A/B add strict ownership/lease verification, no silent teardown failures, bounded owner-proven image deletion and low-space preflight. Never run global system/image/build-cache prune on a shared Podman host. See [projected DPOD design](architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md).
+
 ## Threat model
 All external collected content is hostile. Risks include malicious HTML/JS/files, browser exploits, decompression/parser abuse, unsafe redirects/downloads, credential exposure, PII/stolen data, prompt injection, resource exhaustion, and attempts to escape collection policy.
 

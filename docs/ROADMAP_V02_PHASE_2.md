@@ -1,7 +1,7 @@
 # Darkula v0.2 — Phase 2: Codegrinder Execution Roadmap
 
 version: 2
-roadmap-revision: darkula-v02-phase2-r2
+roadmap-revision: darkula-v02-phase2-r3
 base-branch: main
 command-timeout-seconds: 7200
 merge-mode: auto
@@ -9,6 +9,81 @@ required-checks:
 - Quality gates
 - Security gates
 - Integration gates (Podman PostgreSQL + Redpanda)
+
+## DPOD-A: Reliable Podman teardown and interrupted-run reconciliation (P0)
+
+### Status
+pending
+
+### Goal
+Repair Darkula's existing rootless Podman test infrastructure so cleanup failures cannot be silently ignored. Replace the `./build.sh --intg` trap's suppressed `|| true` teardown contract with authoritative preservation of BOTH primary test status and each cleanup result; any test or mandatory cleanup failure must make the final check nonzero with sanitized diagnostics. Add bounded run-scoped identity, verified exact-owned resource tracking, safe detection and reconciliation of provably abandoned test resources, and a host-level concurrency/lease contract that refuses active or ambiguous cleanup. Reuse `scripts/darkula_crawler.sh`, `scripts/darkula_postgres.sh`, `scripts/darkula_redpanda.sh`, `scripts/darkula_observability.sh`, the PR20-F1 PodmanSandbox ownership/cleanup guarantees and existing Fake World harness. Preserve persistent operator-managed resources and avoid any global prune. Detailed design, failure classification, allowed recovery and STOP rules are binding in [the projected Podman resource-management architecture](architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md). Deliver the host-only qualification script `scripts/qualify-v02-podman-teardown.sh` with required Codegrinder `CODEGRINDER_CHECK_ARTIFACT_DIR/result.json` evidence.
+
+### Dependencies
+- none
+
+### Acceptance
+- Failed testing or failed cleanup always results in a failed integration gate; both failure classes and cleanup results remain independently diagnosable without exposing sensitive data.
+- Normal runs remove every exact-owned temporary container, network and temporary data volume; no orphaned run is silently pronounced clean.
+- Interrupted-run recovery deletes only resources with verified exact Darkula ownership and provably abandoned run identity; active, foreign and ambiguous resources are preserved with explicit failure.
+- Repeated and concurrent runs remain safe under a host-scoped lock/lease, and the existing v1/PR20 isolation, cleanup containment and Fake World tests remain green.
+- The declared host-only Podman teardown qualification executes real rootless Podman negative controls (test failure, cleanup failure, interrupted run, foreign/active resources, return codes) and emits sanitized valid evidence.
+
+### Allowed Paths
+- src/**
+- tests/**
+- scripts/**
+- build.sh
+- docs/ARCHITECTURE.md
+- docs/SECURITY.md
+- docs/TESTING.md
+- docs/PRODUCTION_READINESS.md
+- docs/CODEGRINDER.md
+- docs/architecture/phase2/**
+
+### Checks
+- ./build.sh --qa
+- host-only: ./build.sh --sec
+- host-only: ./build.sh --intg
+- host-only: bash scripts/qualify-v02-podman-teardown.sh
+- git diff --check
+
+## DPOD-B: Bounded Darkula Podman image reclamation and disk-budget guard (P0)
+
+### Status
+pending
+
+### Goal
+Implement explicitly scoped, ownership-verified Darkula image and storage accounting that prevents repeated local/Codegrinder tests from exhausting the host disk **without pruning other projects' resources**. Report rootless Podman graphroot free space, exact owner-verified Darkula containers/networks/volumes/images, pinned images, and known-versus-unknown image/layer/cache attribution. Add immutable ownership labels to Darkula-built images and an exact-ID bounded selective reclamation of unused, nonpinned, proven Darkula-built image IDs with no container reference. Preserve pulled third-party images and all active/pinned images; on a shared store do NOT perform global builder/system pruning, and mark unattributable cache as unreclaimable safely. A dedicated Darkula-only Podman store may support separate operator-approved cache maintenance only after exact storage isolation is verified. Add a configurable host reserve and budget check that refuses further builds/provisioning if safe free space is insufficient after permitted reclamation; no fallback deletion outside ownership. Reuse DPOD-A run locks and avoid Codegrinder fixture dependencies. Binding design and STOP matrix are in [the projected Podman resource-management architecture](architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md). Implement `scripts/qualify-v02-podman-storage.sh` as a host-only real-Podman gate with sanitized Codegrinder result evidence.
+
+### Dependencies
+- DPOD-A
+
+### Acceptance
+- Safe accounting distinguishes Darkula-attributable disk use from unknown/shared Podman space and never invents reclaimable bytes for shared layers.
+- The default reclamation path removes only verified unused unpinned Darkula-built images by exact ID, and never deletes pinned/runtime, used, external, unowned or ambiguous resources.
+- Unattributable build cache on shared storage is reported and left untouched; no `podman system prune`, globally scoped image/volume prune or unscoped builder prune is executed.
+- A configured minimum filesystem reserve and project budget reject further provisioning on insufficient safe capacity with actionable bounded diagnostics; retries do not consume more space without an intervening safe change.
+- Rootless-Podman host-only storage qualification proves safe bounded reclamation, adverse ownership/races, foreign-resource preservation, low-disk refusal, no leak, and valid `CODEGRINDER_CHECK_ARTIFACT_DIR/result.json` evidence.
+
+### Allowed Paths
+- src/**
+- tests/**
+- scripts/**
+- crawler-runtime/**
+- build.sh
+- docs/ARCHITECTURE.md
+- docs/SECURITY.md
+- docs/TESTING.md
+- docs/PRODUCTION_READINESS.md
+- docs/CODEGRINDER.md
+- docs/architecture/phase2/**
+
+### Checks
+- ./build.sh --qa
+- host-only: ./build.sh --sec
+- host-only: ./build.sh --intg
+- host-only: bash scripts/qualify-v02-podman-storage.sh
+- git diff --check
 
 ## D21-A: Tor/onion URL and per-crawl authorization contracts (P0)
 
@@ -21,7 +96,7 @@ Establish a default-disabled, exact-origin v3 onion grant and parser, authorized
 **Architectural contract:** [projected TOR_TRANSPORT.md](architecture/phase2/TOR_TRANSPORT.md) and [phase2/SYSTEM_DESIGN.md](architecture/phase2/SYSTEM_DESIGN.md) are **projected binding design**, not current behavior. Historical PRs 17–20 are accepted completed work. Reuse the existing production architecture, and produce a detailed deterministic plan using Darkula's configured authoring guide. STOP if a necessary material design/authorization decision is not covered by the approved contracts; no coding-agent invention, weakened negative gates, arbitrary crawling, or manual roadmap edits. PLAN/REPLAN/REVIEW/BLOCKER are read-only; Codegrinder owns Git, independent VERIFY, hosted CI and merge. Use the existing Fake World and real infrastructure for offline acceptance; any real HTTPS/onion/provider test requires separate explicit operator approval.
 
 ### Dependencies
-- none
+- DPOD-B
 
 ### Acceptance
 - Exact operator-granted v3 onion origin, path and finite budget pass both trusted controller and runtime contract validation.
@@ -907,6 +982,8 @@ Qualify cross-component attack/error cases over actual application boundaries: h
 - ./build.sh --qa
 - host-only: ./build.sh --sec
 - host-only: ./build.sh --intg
+- host-only: bash scripts/qualify-v02-podman-teardown.sh
+- host-only: bash scripts/qualify-v02-podman-storage.sh
 - host-only: bash scripts/qualify-v02-phase2-adversarial.sh
 - git diff --check
 
@@ -957,6 +1034,8 @@ Produce final, evidence-backed functional v0.2 acceptance: deterministic Fake Wo
 - ./build.sh --qa
 - host-only: ./build.sh --sec
 - host-only: ./build.sh --intg
+- host-only: bash scripts/qualify-v02-podman-teardown.sh
+- host-only: bash scripts/qualify-v02-podman-storage.sh
 - host-only: bash scripts/qualify-v02-phase2-adversarial.sh
 - host-only: bash scripts/qualify-v02-phase2-offline.sh
 - git diff --check

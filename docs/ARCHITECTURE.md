@@ -2,6 +2,8 @@
 
 > **Documentation authority (December 2026): CURRENT implementation, not projected v0.2 Phase 2.** This document describes delivered v0.1 and [completed Phase 1](ROADMAP_V02_PHASE_1.md) implementation, including default-off controlled public HTTPS from PR 20. The **approved but not yet implemented** shared Tor topology, durable operator-action inbox, manual Source promotion, separate collection activation, Python MonitoringProfile API, external SecretResolver, expanded Fake World and release gates are specified under [projected Phase 2 architecture](architecture/phase2/README.md). The final D27-D work item will reconcile verified delivery back into canonical documentation; no Phase 2 design should be read as shipped functionality.
 
+> **Podman lifecycle risk:** Current integration tests remove exact named owned containers/networks and the test PostgreSQL volume but suppress cleanup failures and retain built/pulled images and builder cache. Future DPOD-A/B will provide truthful teardown, safe abandoned-run reconciliation, selective owner-proven image reclamation and safe disk-budget refusal; these are **planned**, not current behavior. See [projected resource architecture](architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md). No shared-store global pruning is authorized.
+
 ## Purpose and scope
 Darkula v0.1 is a generic secure framework for discovering sources, qualifying them, collecting them repeatedly, normalizing hostile content, extracting structured facts, and assessing source value. User accounts, multi-tenancy and product-specific commercial features are not part of the current reusable open-source Darkula framework.
 

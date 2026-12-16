@@ -2,6 +2,8 @@
 
 > **Delivered verification vs planned release levels:** Existing Fake World, real PostgreSQL/Redpanda and Podman integration gates document only actually executed implementation. The Phase 2 offline test additions and separate operator-authorized **live** HTTPS/Tor milestone are [projected here](architecture/phase2/FAKE_WORLD_QUALIFICATION.md). The target offline functional release uses real Darkula production boundaries with **Fake World as synthetic external data** and test-only Tor/SOCKS/HTTPS fixtures, not actual public Tor circuits. Missing live smoke is NOT_RUN, not PASS; no real network requests are permitted by standard CI.
 
+> **Podman host lifecycle gap:** The existing `--intg` trap invokes cleanup but suppresses cleanup failures; pinned images and unattributable shared build cache can continue consuming disk. DPOD-A/B will add exact-owned cleanup/outcome proofs and rootless host-only safe disk-reclamation qualification **before** D21-A; those scripts do not yet exist. See [projected DPOD plan](architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md).
+
 ## v0.2 completed Phase 1 and projected Phase 2 acceptance boundaries
 
 The completed v0.1 integration suite uses controlled Fake World sources. PR 17's discovery/provenance tests and PR 19's candidate-admission/qualification tests are delivered (see [PR 17 testing status](#pr-17-testing-status--discovery-foundation) and [PR 19 testing status](#pr-19-testing-status--candidate-admission-and-policy-routed-qualification)); the additional requirements below are **planned** for [v0.2 Phase 2](ROADMAP_V02_PHASE_2.md).

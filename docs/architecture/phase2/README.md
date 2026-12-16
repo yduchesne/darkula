@@ -4,6 +4,7 @@
 
 ## Approved projected components
 
+- [Podman resource safety](PODMAN_RESOURCE_MANAGEMENT.md): first DPOD-A/B prerequisite, reliable teardown, orphan reconciliation, image/cache scope and disk budget checks.
 - [System boundaries and acceptance](SYSTEM_DESIGN.md): qualification, operator requests, promotion, activation, profiles and releases.
 - [Tor transport](TOR_TRANSPORT.md): persistent shared Tor service, per-execution gateway, circuit isolation and transport gates.
 - [Operator actions and promotion](OPERATOR_ACTIONS_AND_PROMOTION.md): PostgreSQL inbox, decision and task lifecycle, CLI, outbox notifications, Source promotion and collection activation.
