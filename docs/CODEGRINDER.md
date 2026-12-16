@@ -65,7 +65,7 @@ host-only: ./build.sh --intg
 git diff --check
 ```
 
-DPOD-A adds `host-only: bash scripts/qualify-v02-podman-teardown.sh` and DPOD-B adds `host-only: bash scripts/qualify-v02-podman-storage.sh`. These are **future implementation deliverables**, not scripts present on the bootstrap branch; Codegrinder VERIFY must execute each on its final candidate with valid sanitized `CODEGRINDER_CHECK_ARTIFACT_DIR/result.json` evidence. D27-C/D27-D repeat these mandatory regression checks. Shared-store global pruning is prohibited.
+DPOD-A adds **two independent** checks: `host-only: bash scripts/qualify-v02-podman-teardown.sh` and `host-only: bash scripts/qualify-v02-objectstore-teardown.sh`; DPOD-B adds `host-only: bash scripts/qualify-v02-podman-storage.sh`. These are **future implementation deliverables**, not scripts present on the bootstrap branch; Codegrinder VERIFY must execute each on its final candidate with valid sanitized `CODEGRINDER_CHECK_ARTIFACT_DIR/result.json` evidence. D27-C/D27-D repeat **all three** mandatory regression checks. The ObjectStore check proves deletion of only run-owned filesystem test artifacts; test isolation must not depend on pytest's default temporary-directory retention and must never use the development/production local ObjectStore, nor delete S3/R2 objects. Shared-store global pruning is prohibited.
 
 The coding agent executes unmarked checks; the trusted independent VERIFY stage owns host-only gates. The `--intg` script provisions Darkula-owned PostgreSQL, Redpanda and Podman Fake World resources, and must preserve failed check exit status and cleanup. The three required hosted check names are exactly `Quality gates`, `Security gates`, and `Integration gates (Podman PostgreSQL + Redpanda)`.
 

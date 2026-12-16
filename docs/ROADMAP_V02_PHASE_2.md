@@ -1,7 +1,7 @@
 # Darkula v0.2 — Phase 2: Codegrinder Execution Roadmap
 
 version: 2
-roadmap-revision: darkula-v02-phase2-r3
+roadmap-revision: darkula-v02-phase2-r4
 base-branch: main
 command-timeout-seconds: 7200
 merge-mode: auto
@@ -10,28 +10,31 @@ required-checks:
 - Security gates
 - Integration gates (Podman PostgreSQL + Redpanda)
 
-## DPOD-A: Reliable Podman teardown and interrupted-run reconciliation (P0)
+## DPOD-A: Reliable Podman and integration ObjectStore teardown (P0)
 
 ### Status
 pending
 
 ### Goal
-Repair Darkula's existing rootless Podman test infrastructure so cleanup failures cannot be silently ignored. Replace the `./build.sh --intg` trap's suppressed `|| true` teardown contract with authoritative preservation of BOTH primary test status and each cleanup result; any test or mandatory cleanup failure must make the final check nonzero with sanitized diagnostics. Add bounded run-scoped identity, verified exact-owned resource tracking, safe detection and reconciliation of provably abandoned test resources, and a host-level concurrency/lease contract that refuses active or ambiguous cleanup. Reuse `scripts/darkula_crawler.sh`, `scripts/darkula_postgres.sh`, `scripts/darkula_redpanda.sh`, `scripts/darkula_observability.sh`, the PR20-F1 PodmanSandbox ownership/cleanup guarantees and existing Fake World harness. Preserve persistent operator-managed resources and avoid any global prune. Detailed design, failure classification, allowed recovery and STOP rules are binding in [the projected Podman resource-management architecture](architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md). Deliver the host-only qualification script `scripts/qualify-v02-podman-teardown.sh` with required Codegrinder `CODEGRINDER_CHECK_ARTIFACT_DIR/result.json` evidence.
+Repair Darkula's existing rootless Podman test infrastructure so cleanup failures cannot be silently ignored. Replace the `./build.sh --intg` trap's suppressed `|| true` teardown contract with authoritative preservation of BOTH primary test status and each cleanup result; any test or mandatory cleanup failure must make the final check nonzero with sanitized diagnostics. Add bounded run-scoped identity, verified exact-owned resource tracking, safe detection and reconciliation of provably abandoned test resources, and a host-level concurrency/lease contract that refuses active or ambiguous cleanup. Reuse `scripts/darkula_crawler.sh`, `scripts/darkula_postgres.sh`, `scripts/darkula_redpanda.sh`, `scripts/darkula_observability.sh`, the PR20-F1 PodmanSandbox ownership/cleanup guarantees and existing Fake World harness. **Also repair filesystem-backed integration ObjectStore cleanup:** the existing real-artifact vertical slices use `LocalFileObjectStore(tmp_path / "objects")`, which is outside Podman and not guaranteed to be deleted after a successful test run. Introduce an isolated, manifest/lease-bound, test-run-owned local ObjectStore root and shared pytest fixture; adapt existing real-artifact integration slices to use it rather than relying on pytest temporary-path retention. Enforce safe per-test teardown and an integration EXIT fallback, verify exact absence, and recover only provably abandoned run-owned roots on a later preflight. Never delete development `var/darkula/objects`, a production store, other tests' directories, or remote S3/R2 buckets. Preserve persistent operator-managed resources and avoid any global prune. Detailed design, failure classification, allowed recovery and STOP rules are binding in [the projected Podman resource-management architecture](architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md). Deliver two separately independently verifiable host-only qualification scripts: `scripts/qualify-v02-podman-teardown.sh` and `scripts/qualify-v02-objectstore-teardown.sh`, with sanitized Codegrinder `CODEGRINDER_CHECK_ARTIFACT_DIR/result.json` evidence.
 
 ### Dependencies
 - none
 
 ### Acceptance
 - Failed testing or failed cleanup always results in a failed integration gate; both failure classes and cleanup results remain independently diagnosable without exposing sensitive data.
-- Normal runs remove every exact-owned temporary container, network and temporary data volume; no orphaned run is silently pronounced clean.
+- Normal runs remove every exact-owned temporary Podman container, network and data volume **and** every test-run-owned filesystem ObjectStore directory, with verified absence; no orphan is silently pronounced clean.
 - Interrupted-run recovery deletes only resources with verified exact Darkula ownership and provably abandoned run identity; active, foreign and ambiguous resources are preserved with explicit failure.
-- Repeated and concurrent runs remain safe under a host-scoped lock/lease, and the existing v1/PR20 isolation, cleanup containment and Fake World tests remain green.
+- Repeated and concurrent runs remain safe under a host-scoped lock/lease; all real-ObjectStore integration slices use an isolated, bounded per-run test root and never the development/production root; v1/PR20 isolation, cleanup containment and Fake World tests remain green.
 - The declared host-only Podman teardown qualification executes real rootless Podman negative controls (test failure, cleanup failure, interrupted run, foreign/active resources, return codes) and emits sanitized valid evidence.
+- A distinct host-only ObjectStore teardown qualification proves per-test cleanup, assertion/setup failures, forced cleanup failures, crash-orphan recovery, foreign/active/symlink-root protection, dev/production root non-interference and complete removal of test artifact bytes; all mandatory cases emit sanitized valid evidence.
 
 ### Allowed Paths
 - src/**
 - tests/**
 - scripts/**
+- config/**
+- pyproject.toml
 - build.sh
 - docs/ARCHITECTURE.md
 - docs/SECURITY.md
@@ -45,6 +48,7 @@ Repair Darkula's existing rootless Podman test infrastructure so cleanup failure
 - host-only: ./build.sh --sec
 - host-only: ./build.sh --intg
 - host-only: bash scripts/qualify-v02-podman-teardown.sh
+- host-only: bash scripts/qualify-v02-objectstore-teardown.sh
 - git diff --check
 
 ## DPOD-B: Bounded Darkula Podman image reclamation and disk-budget guard (P0)
@@ -984,6 +988,7 @@ Qualify cross-component attack/error cases over actual application boundaries: h
 - host-only: ./build.sh --intg
 - host-only: bash scripts/qualify-v02-podman-teardown.sh
 - host-only: bash scripts/qualify-v02-podman-storage.sh
+- host-only: bash scripts/qualify-v02-objectstore-teardown.sh
 - host-only: bash scripts/qualify-v02-phase2-adversarial.sh
 - git diff --check
 
@@ -1036,6 +1041,7 @@ Produce final, evidence-backed functional v0.2 acceptance: deterministic Fake Wo
 - host-only: ./build.sh --intg
 - host-only: bash scripts/qualify-v02-podman-teardown.sh
 - host-only: bash scripts/qualify-v02-podman-storage.sh
+- host-only: bash scripts/qualify-v02-objectstore-teardown.sh
 - host-only: bash scripts/qualify-v02-phase2-adversarial.sh
 - host-only: bash scripts/qualify-v02-phase2-offline.sh
 - git diff --check

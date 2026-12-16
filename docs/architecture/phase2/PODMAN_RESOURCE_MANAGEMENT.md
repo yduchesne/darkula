@@ -1,6 +1,6 @@
 # Podman resource lifecycle and disk-safety architecture — projected Phase 2
 
-**DESIGN ONLY — NOT CURRENT IMPLEMENTATION.** The existing `./build.sh --intg` runs ownership-verified cleanup of named Darkula containers, networks and PostgreSQL volume. This **does not** currently reclaim retained images/build layers/cache or reliably report every cleanup failure. This document specifies two **new prerequisites before any D21 Tor work**: `DPOD-A` and `DPOD-B`. Darkula does not depend on completion of Codegrinder's separate fixture roadmap.
+**DESIGN ONLY — NOT CURRENT IMPLEMENTATION.** The existing `./build.sh --intg` runs ownership-verified cleanup of named Darkula containers, networks and PostgreSQL volume. This **does not** currently reclaim retained images/build layers/cache or reliably report every cleanup failure. Separately, existing real-artifact integration tests use filesystem `LocalFileObjectStore(tmp_path / "objects")`; pytest retention is not a guarantee that this data is immediately removed at integration completion. Neither Podman teardown nor image pruning manages those filesystem objects. This document specifies two **new prerequisites before any D21 Tor work**: `DPOD-A` and `DPOD-B`. Darkula does not depend on completion of Codegrinder's separate fixture roadmap.
 
 ## Constraints and ownership
 
@@ -34,9 +34,23 @@ Declare `host-only: bash scripts/qualify-v02-podman-teardown.sh` as a mandatory 
 - cleanup command fails / inspection returns unknown / mid-run interruption -> nonzero gate and retained diagnostics, without deleting foreign resources;
 - unrelated Podman resources and concurrent Darkula ownership remain unchanged;
 - recovery reclaims only proven abandoned, exact-owned resources and refuses ambiguous/active cases;
-- test-failure and cleanup-failure both propagate truthfully.
+- test-failure and cleanup-failure both propagate truthfully;
+- separate filesystem ObjectStore qualification proves test-owned artifact directory cleanup and fails closed for unsafe persistent, symlinked or active paths.
 
 The script must write sanitized case results and a valid `CODEGRINDER_CHECK_ARTIFACT_DIR/result.json` with the installed Codegrinder evidence protocol, including actionable failure mapping. It must not require or contact live Internet/Tor/real criminal sources.
+
+### Integration-test ObjectStore lifecycle (DPOD-A, separate filesystem scope)
+
+This is **test-only filesystem cleanup**, not production ObjectStore retention/garbage collection and not a Podman image/volume cleanup operation. The existing development profile resolves its local ObjectStore to `var/darkula/objects`; **no test cleanup may remove that directory**, any configured production store, the source checkout, an unrelated pytest tmp root, another test's artifacts, or any remote S3/R2 bucket.
+
+1. **Own the test root.** Create a dedicated Darkula integration-test ObjectStore root with a unique run ID, manifest, trusted host lease and canonical path. All integration tests using real `LocalFileObjectStore` (normalization, collection, extraction, semantic and relationship extraction, source analysis and end-to-end Fake World) must obtain per-test child storage through a common fixture under that root. Do not rely on ambient `[object_store]` settings or pytest's historical `tmp_path` retention as a deletion guarantee. The root and child directory must not coincide with any persistent artifact root. Missing/unsafe configuration fails before writing.
+2. **Always verify containment.** Before creating or deleting a path, revalidate exact run ownership, correct canonical parent, identity/lease and the absence of symlink escapes or traversal. No deletion of a supplied arbitrary path or parent `$TMPDIR` directory is allowed. Never delete when ownership is unknown or another test/session may be using the root.
+3. **Clean per test and per integration run.** On normal pytest fixture teardown (including assertion failure and safe setup errors) remove only that test's bounded owned directory and verify absence; `build.sh --intg` EXIT cleanup independently reconciles the entire completed test-run root, checks exact post-clean absence, and reports its own status. Any mandatory test or filesystem-cleanup failure makes the integration gate nonzero and produces sanitized diagnostics; later successful Podman cleanup cannot mask it. An early cancellation/timeout executes cleanup when the host process still runs.
+4. **Account for crashes honestly.** `SIGKILL`, host loss and abrupt runner termination can prevent immediate deletion. The next preflight may reclaim a directory **only** after proving its Darkula test-run provenance, root identity and abandoned lease; otherwise preserve it and report an actionable failure. No global deletion of pytest session directories.
+5. **Keep storage modes distinct.** In-memory ObjectStore requires no filesystem reclamation. Future explicitly opt-in remote-store test buckets/prefixes need separate scoped retention and deletion policy, not this local test-directory command. Preserve PostgreSQL evidence and ObjectStore cleanup as independent effects; normal integration database volume cleanup does not establish filesystem artifact cleanup.
+6. **Keep receipts clean.** Permit bounded sanitized failure/test metadata outside the artifact directory; never retain raw Fake World content, credentials or potentially hostile bytes merely to diagnose a failed test.
+
+**Independent mandatory host-only gate:** `host-only: bash scripts/qualify-v02-objectstore-teardown.sh` must use a real `LocalFileObjectStore` and synthetic bounded artifact bytes, and test successful teardown, test/fixture failure, deletion failure, safe interruption/recovery, duplicate cleanup, active/foreign/mismatched/symlink roots, dev and production ObjectStore preservation, and zero test-owned residual bytes. The script produces a valid sanitized `CODEGRINDER_CHECK_ARTIFACT_DIR/result.json`, and a failed mandatory case fails the gate. Run it for DPOD-A and as a retained regression in D27-C and D27-D; it is independent of the existing `qualify-v02-podman-teardown.sh` rootless-Podman check.
 
 ## DPOD-B — storage accounting, selective reclamation and budget guard
 

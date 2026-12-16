@@ -178,8 +178,8 @@ Agentic Threat Investigator (ATI) is an implementation reference for compatible 
 
 ## Podman host-resource safety (projected DPOD-A/DPOD-B)
 
-- The first Phase 2 PRs are DPOD-A and DPOD-B, before D21-A. See `docs/architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md` for binding teardown, ownership, disk budget, safe image reclamation and host-only acceptance.
-- Existing cleanup scripts remove named resources but may suppress teardown failures and do not reclaim image/build cache. Until DPOD passes VERIFY, do not claim that repeated Podman tests cannot exhaust the host disk.
+- The first Phase 2 PRs are DPOD-A and DPOD-B, before D21-A. See `docs/architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md` for binding Podman teardown, **separate test-only LocalFileObjectStore root cleanup**, ownership, disk budget, safe image reclamation and independent host-only acceptance.
+- Existing cleanup scripts remove named Podman resources but may suppress teardown failures and do not reclaim image/build cache. Integration tests write artifact bytes to `tmp_path / "objects"` outside Podman; DPOD-A must verify owned test-directory deletion without removing developer or production ObjectStore data. Until DPOD passes VERIFY, do not claim that repeated Podman tests cannot exhaust the host disk.
 - Never globally prune a shared Podman store or remove pinned, foreign, actively referenced, leased or ownership-unknown resources. Unknown provenance requires STOP and an actionable report.
 
 ## Projected Phase 2 documentation protocol

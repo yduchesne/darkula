@@ -4,7 +4,7 @@
 
 ## Prerequisite: Podman lifecycle and disk safety
 
-DPOD-A/B precede D21-A and must qualify clean teardown and safe recovery on real rootless Podman, then safe image retention/reclamation and storage-reserve refusal. Use the specifically declared host-only scripts and sanitized Codegrinder `result.json` evidence; do not prune shared builder caches. D27-C/D27-D repeat these as inherited regressions. See [projected Podman resource-management design](PODMAN_RESOURCE_MANAGEMENT.md).
+DPOD-A/B precede D21-A. DPOD-A must independently prove **both** safe teardown/recovery of real rootless Podman resources and verified removal of local integration ObjectStore artifacts created through a run-owned filesystem fixture; no persistent developer or production artifact path is eligible for deletion. DPOD-B must prove pinned-image retention, safe selective reclamation and storage-reserve refusal. A distinct `qualify-v02-objectstore-teardown.sh` check runs on DPOD-A and again on D27-C/D27-D; it must not be replaced by a Podman volume assertion. Use the specifically declared host-only scripts and sanitized Codegrinder `result.json` evidence; do not prune shared builder caches. D27-C/D27-D repeat these as inherited regressions. See [projected Podman resource-management design](PODMAN_RESOURCE_MANAGEMENT.md).
 
 ## Two separate release qualification levels
 
@@ -14,7 +14,7 @@ DPOD-A/B precede D21-A and must qualify clean teardown and safe recovery on real
 - Real PostgreSQL versioned stored functions and real Redpanda/outbox correctness where exercised by a feature; every test has exact expected behavior and negative controls.
 - Real crawler/Chromium/Podman isolation for HTTPS and onion-facing gateway behavior; substitute deterministic synthetic network fixtures only at the **external** boundaries: allowed HTTPS test server, Tor/SOCKS fake relay, registry provider, controlled authenticated source, and LLM provider via FakeLlmClient.
 - Synthetic operator requests, decisions, promotion, activation, credential provisioning/revocation, mismatch/staleness and replay, with no implied production operator or account.
-- Verifiable integrity of source evidence, identity, authorization, deduplication, policy versioning, credential redaction, retry/cancellation and resource cleanup.
+- Verifiable integrity of source evidence, identity, authorization, deduplication, policy versioning, credential redaction, retry/cancellation and resource cleanup, including **zero residual test-run-owned ObjectStore bytes** after successful integration tests.
 - Actual test execution recorded against fixed candidate/environment and all prescribed gates passed.
 
 **Level 2 — live-qualified (separate opt-in milestone, NOT a mandatory Phase 2 Codegrinder merge gate):**
