@@ -1,6 +1,8 @@
 # Darkula Evaluations
 
-## v0.2 planned evaluation additions
+> **Current vs projected evaluation:** Existing v0.1/Phase 1 Fake World evaluation capabilities are implemented; new Phase 2 source-discovery, operator-approval, profile-matching and controlled fake-onion evaluation cases are [projected](architecture/phase2/FAKE_WORLD_QUALIFICATION.md). Real live Tor/HTTPS qualification is separate and requires explicit operator authorization. Final D27-D promotes only executed evidence into this canonical documentation.
+
+## v0.2 Phase 2 projected evaluation additions
 
 The completed v0.1 Fake World evaluation foundation remains the baseline. [v0.2](ROADMAP_V02_PHASE_2.md) plans source-discovery and profile-matching evaluations; their Phase 2 acceptance and measurable outcomes remain future work.
 

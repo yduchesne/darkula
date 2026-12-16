@@ -1,5 +1,7 @@
 # Darkula Configuration
 
+> **Current configuration vs future configuration:** The current supported settings are those actually implemented by completed PRs 1–20. The shared Tor service, operator-action inbox, scoped SecretResolver and MonitoringProfile Python API have not been implemented/configured yet. Their approved future boundaries are in [projected Phase 2 architecture](architecture/phase2/README.md). Do not copy a proposed setting as if it already authorized network access or authentication.
+
 > **v0.2 status:** Historical Phase 1 PRs 17–20 are completed (see [Phase 1](ROADMAP_V02_PHASE_1.md)); the [Phase 2 roadmap](ROADMAP_V02_PHASE_2.md) covers Tor/onion transport, recursive/semantic discovery, MonitoringProfiles and authorized authenticated collection. PR 18 registry polling, PR 19 candidate qualification and PR 20 default-off controlled public HTTPS configuration are already delivered; do not describe them as unimplemented. Live HTTPS/Tor access is not authorized merely by a discovered candidate. Secrets for future authenticated sources must be provisioned manually and scoped to approved Source/endpoints, and an opaque credential reference alone never implies READY.
 
 ## PR 4 status — layered resolution + PostgreSQL fields

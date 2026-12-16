@@ -4,9 +4,15 @@
 
 Codegrinder is Darkula's **external development orchestrator**; it is not a Darkula runtime component, and it does not introduce user accounts, tenants or new network authority.
 
-The [Phase 1 roadmap](ROADMAP_V02_PHASE_1.md) records trusted, completed PRs 17–20. The active [Phase 2 roadmap](ROADMAP_V02_PHASE_2.md) contains **13 pending implementation PRs** from `D21-A` through `D27-B`. No historical state or historical PR branch is imported or reconciled. The cross-phase architecture and acceptance decisions formerly embedded in `ROADMAP_V02.md` remain in [V02_ARCHITECTURE_DECISIONS.md](V02_ARCHITECTURE_DECISIONS.md).
+The [Phase 1 roadmap](ROADMAP_V02_PHASE_1.md) records trusted, completed PRs 17–20. The active [Phase 2 roadmap](ROADMAP_V02_PHASE_2.md) contains **24 pending implementation PRs** from `D21-A` through `D27-D`. No historical state or historical PR branch is imported or reconciled. The cross-phase architecture and acceptance decisions formerly embedded in `ROADMAP_V02.md` remain in [V02_ARCHITECTURE_DECISIONS.md](V02_ARCHITECTURE_DECISIONS.md).
 
 The initial Codegrinder bootstrap PR is implemented and merged **outside** the Codegrinder runner. Only then should the runner select D21-A.
+
+## Architectural design and documentation lifecycle
+
+[Phase 2 projected architecture](architecture/phase2/README.md) is the **approved future implementation contract**, never a claim of delivered classes or runtime support. The canonical `docs/ARCHITECTURE.md`, `docs/DOMAIN_MODEL.md`, `docs/SECURITY.md`, `docs/CONFIGURATION.md`, `docs/FAKE_WORLD.md` and other existing docs remain the current implementation reference. The final `D27-D` PR verifies implementation against evidence and merges only delivered behavior into those canonical docs; any superseded projected design is archived or clearly labeled historical.
+
+The 24 PRs include DOP-A/B (durable operator-action inbox, CLI and notification events), DPM-A/B (qualified-candidate promotion and separate activation), Tor D21-A/B/C, source discovery D22-A/B/C, MonitoringProfile D24/D25-A/B/C and D23, authenticated collection D26-A through D26-E, and offline release qualification D27-A through D27-D. Codegrinder does not reconcile historical PRs 17–20.
 
 ## Effective configuration
 
@@ -36,7 +42,7 @@ grind explain -c roadmap -d
 grind explain -c prompts -d
 ```
 
-Confirm the active roadmap has 13 pending entries and `D21-A` is the next PR, the effective guide is Darkula's guide and the exact CI check names match the GitHub workflow. Confirm GitHub, Pi and Codex authentication, exact model support, and rootless Podman for independent verification. If these checks fail, correct the configuration/environment; do not start work.
+Confirm the active roadmap has 24 pending entries and `D21-A` is the next PR, the effective guide is Darkula's guide and the exact CI check names match the GitHub workflow. Confirm GitHub, Pi and Codex authentication, exact model support, and rootless Podman for independent verification. If these checks fail, correct the configuration/environment; do not start work.
 
 ```bash
 grind run
@@ -46,7 +52,7 @@ Codegrinder processes the next unfinished PR, keeps durable recovery state and a
 
 ## Mandatory verification and checks
 
-Each Phase 2 PR declares:
+Every Phase 2 PR declares the following minimum checks (D27-C and D27-D add explicit host-only adversarial and full-offline qualification scripts):
 
 ```text
 ./build.sh --qa
@@ -61,7 +67,10 @@ New or repaired qualification scripts must follow the installed Codegrinder `COD
 
 ## Release readiness
 
-PR 20's historical implementation is accepted, while its operator-approved **L20-01 through L20-05** live HTTPS smoke tests remain unrun. Live Tor onion acceptance is likewise operator-approved and separate. Phase 2 D27-B must distinguish actual executed live acceptance evidence from offline CI; missing approval must be recorded as NOT_RUN rather than a pass. This separation must not re-open historical PRs or silently relax network policy.
+The Codegrinder D27-C/D27-D host-only scripts are planned deliverables, not scripts currently present on `main`. Only independent VERIFY runs them on the approved host, with sanitized `CODEGRINDER_CHECK_ARTIFACT_DIR/result.json` evidence. Full functional offline release uses Fake World as the external data boundary and the actual Darkula application/Podman/PostgreSQL/Redpanda logic; real Tor circuits are not inferred from a fake SOCKS fixture.
+
+
+PR 20's historical implementation is accepted, while its operator-approved **L20-01 through L20-05** live HTTPS smoke tests remain unrun. Live Tor onion acceptance is likewise operator-approved and separate. Phase 2 D27-D must distinguish actual executed live acceptance evidence from offline CI; missing approval must be recorded as NOT_RUN rather than a pass. This separation must not re-open historical PRs or silently relax network policy.
 
 ## Roadmap status and amendments
 

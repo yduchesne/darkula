@@ -1,5 +1,7 @@
 # Darkula Fake World
 
+> **Current implementation vs planned scenarios:** This document describes the delivered synthetic Fake World contracts. The approved additional Phase 2 fake onion/SOCKS, operator action, Source promotion, credentials, profiles and offline release scenarios are **projected**, not available yet: see [Phase 2 Fake World qualification](architecture/phase2/FAKE_WORLD_QUALIFICATION.md). Those scenarios must reuse the existing Fake World/evaluator truth boundary rather than introduce a second simulation framework.
+
 ## Purpose
 The Fake World is an executable synthetic underground ecosystem used as the
 deterministic external-world test boundary. PR 6 delivered the subsystem

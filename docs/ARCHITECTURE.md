@@ -1,11 +1,13 @@
 # Darkula Architecture
 
+> **Documentation authority (December 2026): CURRENT implementation, not projected v0.2 Phase 2.** This document describes delivered v0.1 and [completed Phase 1](ROADMAP_V02_PHASE_1.md) implementation, including default-off controlled public HTTPS from PR 20. The **approved but not yet implemented** shared Tor topology, durable operator-action inbox, manual Source promotion, separate collection activation, Python MonitoringProfile API, external SecretResolver, expanded Fake World and release gates are specified under [projected Phase 2 architecture](architecture/phase2/README.md). The final D27-D work item will reconcile verified delivery back into canonical documentation; no Phase 2 design should be read as shipped functionality.
+
 ## Purpose and scope
 Darkula v0.1 is a generic secure framework for discovering sources, qualifying them, collecting them repeatedly, normalizing hostile content, extracting structured facts, and assessing source value. User accounts, multi-tenancy and product-specific commercial features are not part of the current reusable open-source Darkula framework.
 
-## v0.2 extension — PRs 17–20 completed, Phase 2 capabilities planned
+## v0.2 extension — delivered Phase 1 (PRs 17–20) and historical planning context
 
-> **Status.** PR 17 delivers the v0.2 *discovery/provenance foundation*: the immutable `DiscoveryObservation` domain, conservative locator validation, additive PostgreSQL persistence through versioned stored functions/UnitOfWork, orthogonal access-pending evidence, and an immutable atomic `QualificationDecision` persistence primitive. PR 18 delivers one bounded, read-only RansomLook registry adapter, provider-neutral one-shot polling with a durable CAS checkpoint, and a deterministic Fake World source-registry transport; it persists **observations and poll checkpoints only**. PR 19 delivers the explicit post-ingest **candidate admission** step: an additive admission ledger and normalized-locator slot, exact/conservative reconciliation against managed endpoints and legacy candidates, evidence-only possible-mirror suggestions, a default-deny versioned RansomLook registry qualification rule, and provenance-aware integration with the existing `ReconCoordinator` for genuine `AGENT_RECON` decisions. PRs 21–27 remain **planned**: no real HTTPS/Tor crawling, credential provisioning/validation, promotion workflow, or MonitoringProfile is implemented. The v0.1 architecture and PR 1–16 delivered sections remain the implementation baseline; the authoritative sequencing is in [v0.2 Roadmap](ROADMAP_V02_PHASE_2.md).
+> **Status.** PR 17 delivers the v0.2 *discovery/provenance foundation*: the immutable `DiscoveryObservation` domain, conservative locator validation, additive PostgreSQL persistence through versioned stored functions/UnitOfWork, orthogonal access-pending evidence, and an immutable atomic `QualificationDecision` persistence primitive. PR 18 delivers one bounded, read-only RansomLook registry adapter, provider-neutral one-shot polling with a durable CAS checkpoint, and a deterministic Fake World source-registry transport; it persists **observations and poll checkpoints only**. PR 19 delivers the explicit post-ingest **candidate admission** step: an additive admission ledger and normalized-locator slot, exact/conservative reconciliation against managed endpoints and legacy candidates, evidence-only possible-mirror suggestions, a default-deny versioned RansomLook registry qualification rule, and provenance-aware integration with the existing `ReconCoordinator` for genuine `AGENT_RECON` decisions. PRs 21–27 and the added operator-action/promotion workstreams remain **planned**: controlled HTTPS is delivered by PR20, whereas real Tor/onion transport, credential provisioning/validation, the operator-action/promotion workflow and MonitoringProfile are not implemented. The v0.1 architecture and PR 1–16 delivered sections remain the implementation baseline; the authoritative sequencing is in [v0.2 Roadmap](ROADMAP_V02_PHASE_2.md).
 
 ### Upstream discovery and admission
 
@@ -110,9 +112,9 @@ An immutable **`QualificationDecision`** (or equivalent contract designed in PR 
 
 This qualification step does **not** approve a Source endpoint, configure egress, create a CollectionPolicy, grant credentials, or trigger collection. A registry assertion of a login gate can independently inform `CREDENTIALS_PENDING`. Trust policy changes affect future decisions, not previously recorded evidence/assessment history. The existing v0.1 `ReconCoordinator` path is unchanged when invoked without admission provenance; when PR 19 supplies a trusted `ReconQualificationContext`, the coordinator commits the genuine assessment, exactly one `AGENT_RECON` decision and one terminal event/status through the PR 17 atomic primitive in its existing final unit of work (never two transitions). Agent dispatch requires an explicit trusted `authorized=True` call and is never scheduled by admission.
 
-### Authenticated-source access readiness — separate from lifecycle
+### Authenticated-source access readiness — delivered access evidence, projected credential lifecycle
 
-v0.2 tracks authentication requirements and credential readiness on a **separate persistent access-state dimension**, rather than adding `CREDENTIALS_PENDING` to the existing `CandidateStatus` or `SourceStatus` enums. Proposed `AccessStatus` values:
+Completed PR17/19 defined immutable access evidence and the **separate AccessStatus vocabulary**, rather than adding `CREDENTIALS_PENDING` to existing CandidateStatus/SourceStatus. **Full source credential resolution, validated READY, revocation and collection gating remain projected Phase 2 features.** The approved status vocabulary is:
 
 | Access status | Meaning | Action |
 | --- | --- | --- |
@@ -129,13 +131,13 @@ A discovered candidate may be analytically useful and `QUALIFIED` on public evid
 
 PR 17 establishes domain and durable access metadata; PR 19 connects discovery/reconciliation and reconnaissance to pending state; PR 26 supplies credential resolution, validation/session management, failure transitions and operator resumptions. PR 27 validates end-to-end behavior. This is **planned**, not v0.1 delivered functionality.
 
-### Real-source crawling
+### Real-source crawling — controlled HTTPS delivered; Tor transport projected
 
-v0.1's default-deny Fake World sandbox configuration stays intact. v0.2 adds separately configured, explicitly approved HTTPS and Tor transport policies **without** a general Internet-access toggle. The trusted `CrawlerController` still validates `CrawlRequest` (source endpoint, origin/path, budgets), and the sandbox independently enforces egress restrictions. Handling of DNS, redirects, proxy/Tor transport, private-network/metadata ranges and TLS must be tested fail-closed. The crawler never follows arbitrary out-of-origin URLs; these can only become normalized **discovery observations** after crossing the bounded data/evidence boundary.
+The v0.1 default-deny Fake World sandbox remains intact. **PR20 delivered separately authorized, default-off public HTTPS**, without a general Internet-access toggle. **Tor is planned** as a shared long-running managed service with per-crawl isolated gateways and per-crawl SOCKS identities; see [projected Tor architecture](architecture/phase2/TOR_TRANSPORT.md). The trusted `CrawlerController` still validates `CrawlRequest` (source endpoint, origin/path, budgets), and the sandbox independently enforces egress restrictions. Handling of DNS, redirects, proxy/Tor transport, private-network/metadata ranges and TLS must be tested fail-closed. The crawler never follows arbitrary out-of-origin URLs; these can only become normalized **discovery observations** after crossing the bounded data/evidence boundary.
 
 Real-source tests are explicitly opt-in and use permissible endpoints. CI remains reproducible with Fake World and controlled proxy/server fixtures. The first real-source stage is HTTPS, followed by isolated Tor transport; source-specific credential resolution is a later, separate security workstream.
 
-### MonitoringProfile — caller interest, not source ownership
+### MonitoringProfile — PROJECTED caller interest, not source ownership
 
 A `MonitoringProfile` is an application-level monitoring specification with:
 
@@ -144,21 +146,21 @@ A `MonitoringProfile` is an application-level monitoring specification with:
 - `correlation_id`: optional arbitrary caller-supplied string unique **across the Darkula instance**, generated as a UUID string if absent;
 - an optional bounded set of entity-match criteria.
 
-A dedicated resolution endpoint maps `correlation_id` to `monitoring_profile_id`. Profile-scoped API operations use the UUID; this resolution operation is the explicit exception. This is **not** an account, tenant, authorization principal, or namespace. Source discovery and collection are global to one framework instance; profile matching is a downstream, reusable projection over already persisted evidence.
+The projected in-process Python application API provides a dedicated correlation-resolution method mapping `correlation_id` to `monitoring_profile_id`. Profile-scoped API operations use the UUID; this resolution operation is the explicit exception. This is **not** an account, tenant, authorization principal, or namespace. Source discovery and collection are global to one framework instance; profile matching is a downstream, reusable projection over already persisted evidence.
 
 The existing `SourceAssessment.profile_name`/`profile_version` denotes a **SourceAnalyst evaluation profile** and must not be renamed or interpreted as a MonitoringProfile.
 
-### ObjectStore and shared collection reconciliation
+### ObjectStore and projected profile-specific derived outputs
 
 v0.1 uses content-addressed keys `sha256/<2>/<hash>` for raw/normalized source artifacts, with provenance in PostgreSQL. Preserve this immutable, deduplicated shared corpus. Putting the profile UUID on every raw artifact key would duplicate content when a source matches multiple profiles and violate v0.1's content-addressing contract.
 
 The previous proposal to include a monitoring-profile ID in ObjectStore paths is therefore narrowed for v0.2: **profile-specific derived/export artifacts** use a prefix containing the profile UUID; **source-owned raw/normalized artifacts remain shared and content-addressed**. Each profile result carries durable evidence references into shared source history. Any further change to this contract requires an explicit design amendment before implementation.
 
-### Programmatic surface and governance
+### Programmatic surface and governance — PROJECTED
 
-v0.2 adds a minimal profile API and operator-facing management interfaces while maintaining **no user accounts or multitenancy**. Deployment policy must protect any externally exposed HTTP API at the perimeter; absence of user accounts does not imply Internet-public unrestricted administration. All source and profile effects remain governed by explicit policies, short UnitOfWork transactions, stored-function-only production SQL, the outbox where asynchronous, bounded concurrency, idempotency, and content-free OTEL.
+v0.2 will add a typed asynchronous **in-process Python application API** for profiles and a trusted local operator-action CLI; neither is implemented yet. There is **no new HTTP server or listener in v0.2**, no user account subsystem and no multi-tenancy. A possible later HTTP adapter must delegate to the Python application services and be protected by the deployment perimeter; account-free does not mean safe to expose unrestricted management on the Internet. All source and profile effects remain governed by explicit policies, short UnitOfWork transactions, stored-function-only production SQL, the outbox where asynchronous, bounded concurrency, idempotency, and content-free OTEL.
 
-See [Domain Model](DOMAIN_MODEL.md), [Security](SECURITY.md), [Testing](TESTING.md), and the [v0.2 Roadmap](ROADMAP_V02_PHASE_2.md) for planned contracts and release gates.
+See [Domain Model](DOMAIN_MODEL.md), [Security](SECURITY.md), [Testing](TESTING.md), the [v0.2 Roadmap](ROADMAP_V02_PHASE_2.md) and [projected Phase 2 architecture](architecture/phase2/README.md) for approved future contracts and release gates.
 
 ## Primary flow (v0.1 delivered baseline)
 

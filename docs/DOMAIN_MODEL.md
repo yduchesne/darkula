@@ -1,5 +1,7 @@
 # Darkula Domain Model
 
+> **Current model vs projected design:** Classes and persistent schemas documented as delivered here reflect the implemented v0.1/Phase 1 code. Planned Phase 2 `OperatorActionRequest`, `SourcePromotionService`, `MonitoringProfile`, and external `SecretResolver` contracts are **not yet implemented**; see [projected Phase 2 domain and workflows](architecture/phase2/README.md). D27-D will reconcile only verified models back into this canonical document.
+
 This document defines semantic concepts, not a relational schema.
 
 ## PR 4 frozen status

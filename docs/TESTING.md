@@ -1,6 +1,8 @@
 # Darkula Testing Strategy
 
-## v0.2 delivered Phase 1 and planned Phase 2 acceptance boundaries
+> **Delivered verification vs planned release levels:** Existing Fake World, real PostgreSQL/Redpanda and Podman integration gates document only actually executed implementation. The Phase 2 offline test additions and separate operator-authorized **live** HTTPS/Tor milestone are [projected here](architecture/phase2/FAKE_WORLD_QUALIFICATION.md). The target offline functional release uses real Darkula production boundaries with **Fake World as synthetic external data** and test-only Tor/SOCKS/HTTPS fixtures, not actual public Tor circuits. Missing live smoke is NOT_RUN, not PASS; no real network requests are permitted by standard CI.
+
+## v0.2 completed Phase 1 and projected Phase 2 acceptance boundaries
 
 The completed v0.1 integration suite uses controlled Fake World sources. PR 17's discovery/provenance tests and PR 19's candidate-admission/qualification tests are delivered (see [PR 17 testing status](#pr-17-testing-status--discovery-foundation) and [PR 19 testing status](#pr-19-testing-status--candidate-admission-and-policy-routed-qualification)); the additional requirements below are **planned** for [v0.2 Phase 2](ROADMAP_V02_PHASE_2.md).
 

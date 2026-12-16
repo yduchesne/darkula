@@ -6,9 +6,9 @@
 
 Darkula is an agentic Dark Web monitoring platform. It uses specialized AI agents together with deterministic collection and extraction services to discover and evaluate useful sources, collect them repeatedly, and turn their content into structured intelligence. The platform is designed to look for signals such as network indicators, domains and URLs, online identities, threat actors and malware, organizations and people, leaked or compromised credentials and access, cryptocurrency addresses, geographic references, relationships, and changes in the activity or relevance of a source. Because Dark Web pages and files must be treated as potentially hostile, Darkula is designed so that browsing and dangerous content handling happen inside tightly restricted, disposable sandboxes; the rest of the platform works from constrained outputs rather than giving AI agents unrestricted access to the Dark Web.
 
-See [Architecture](docs/ARCHITECTURE.md) for the authoritative architecture description and [Codegrinder operations](docs/CODEGRINDER.md) for the v0.2 Phase 2 development workflow.
+See [Architecture](docs/ARCHITECTURE.md) for the **currently implemented** architecture, [projected Phase 2 architecture](docs/architecture/phase2/README.md) for planned components, and [Codegrinder operations](docs/CODEGRINDER.md) for the v0.2 Phase 2 development workflow.
 
-> **Status (December 2026):** The v0.1 roadmap (PRs 1–16) and [v0.2 Phase 1](docs/ROADMAP_V02_PHASE_1.md) (PRs 17–20) are **completed**. Delivered v0.2 capabilities include immutable discovery provenance, bounded RansomLook registry polling, candidate admission/qualification and default-off, explicitly authorized public HTTPS crawling. Remaining Tor/onion, recursive/semantic discovery, MonitoringProfile and authenticated collection work is in the [Codegrinder-executable Phase 2 roadmap](docs/ROADMAP_V02_PHASE_2.md). PR 20 offline checks passed; operator-approved live L20 tests remain unrun. This is not a claim of live dark-web or production readiness.
+> **Status (December 2026):** The v0.1 roadmap (PRs 1–16) and [v0.2 Phase 1](docs/ROADMAP_V02_PHASE_1.md) (PRs 17–20) are **completed**. Delivered v0.2 capabilities include immutable discovery provenance, bounded RansomLook registry polling, candidate admission/qualification and default-off, explicitly authorized public HTTPS crawling. Remaining Tor/onion, recursive/semantic discovery, durable operator-action approvals, Source promotion/activation, MonitoringProfile and authenticated collection work is in the [Codegrinder-executable Phase 2 roadmap](docs/ROADMAP_V02_PHASE_2.md). PR 20 offline checks passed; operator-approved live L20 tests remain unrun. This is not a claim of live dark-web or production readiness.
 
 ## How Darkula works
 
@@ -114,7 +114,8 @@ These boundaries allow deterministic test implementations to exercise applicatio
 - [Evaluations](docs/EVALUATIONS.md): Describes evaluation strategy for model-backed behavior.
 - [v0.1 Roadmap](docs/ROADMAP_V01.md): Records the completed PR 1–16 scope.
 - [v0.2 Phase 1](docs/ROADMAP_V02_PHASE_1.md): Completed historical PRs 17–20, trusted without Codegrinder replay.
-- [v0.2 Phase 2](docs/ROADMAP_V02_PHASE_2.md): Codegrinder execution roadmap D21-A through D27-B.
+- [v0.2 Phase 2](docs/ROADMAP_V02_PHASE_2.md): Codegrinder execution roadmap of 24 pending work items D21-A through D27-D, including DOP and DPM prerequisites.
+- [Projected Phase 2 architecture](docs/architecture/phase2/README.md): Approved future design, **not** current implementation; canonical documentation will be reconciled at final D27-D.
 - [Codegrinder operations](docs/CODEGRINDER.md): Project configuration, prompt/guide resolution, validation and run workflow.
 - [v0.2 architectural decisions](docs/V02_ARCHITECTURE_DECISIONS.md): Binding requirements across both phases.
 - [Production Readiness](docs/PRODUCTION_READINESS.md): Verified local capabilities and gaps before production deployment.

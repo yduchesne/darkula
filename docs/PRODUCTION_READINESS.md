@@ -1,5 +1,7 @@
 # Darkula v0.1 Production-Readiness Register
 
+> **Not a Phase 2 deployment approval:** [Projected Phase 2 architecture](architecture/phase2/README.md) distinguishes complete deterministic Fake World offline functional qualification from separately authorized live HTTPS/Tor testing. Neither level by itself authorizes arbitrary-source collection or certifies production readiness. D27-D must reconcile these statuses using recorded execution evidence.
+
 > **Scope:** This is the completed v0.1 **local** readiness register, not a claim of deployability against live Internet/Tor targets. [v0.2 Phase 1](ROADMAP_V02_PHASE_1.md) completed discovery ingestion, candidate admission/qualification and controlled default-off public HTTPS with offline acceptance, while [Phase 2](ROADMAP_V02_PHASE_2.md) covers Tor/onion, recursive discovery, profiles, authenticated collection and integrated release qualification. Operator-approved PR 20 live HTTPS smoke remains unrun. Update this register with actual acceptance evidence at the Phase 2 release gate; never mark unverified readiness green.
 
 This document distinguishes what PR 16 **verified on a local, single-node

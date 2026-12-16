@@ -1,6 +1,20 @@
 # Darkula v0.2 — Cross-Phase Architectural Decisions
 
-> Binding cross-phase requirements preserved from the original `ROADMAP_V02.md`. This is **not** a Codegrinder execution document. The historical scope is in [Phase 1](ROADMAP_V02_PHASE_1.md); the runnable unfinished PRs are in [Phase 2](ROADMAP_V02_PHASE_2.md).
+> Binding cross-phase requirements preserved from the original `ROADMAP_V02.md`. This is **not** a Codegrinder execution document. The historical scope is in [Phase 1](ROADMAP_V02_PHASE_1.md); the runnable unfinished PRs are in [Phase 2](ROADMAP_V02_PHASE_2.md). The **approved, not-yet-implemented Phase 2 architecture** is in [architecture/phase2/](architecture/phase2/README.md). Later approved decisions below supersede older speculative descriptions of Phase 2, not delivered Phase 1 facts.
+
+## Approved Phase 2 decisions (December 2026 — projected, binding)
+
+These are **design decisions, not delivered runtime capability**. They are normative for the [24-item Phase 2 roadmap](ROADMAP_V02_PHASE_2.md) and the [separate projected architecture](architecture/phase2/README.md). Implementers must inspect fresh current code before every PR; where an existing implementation diverges, do not reimplement blindly or silently adopt an unauthorized alternative.
+
+1. **Shared Tor service** — A Darkula-managed long-running Tor process has persistent guard/service state. Each crawl has its own isolated crawler, internal-only network and disposable gateway, with a fresh unique SOCKS identity and `IsolateSOCKSAuth` circuit separation. Browser/gateway cannot route clearnet directly and cannot resolve .onion locally. Only Tor has relay egress. Offline fake SOCKS demonstrates the network boundary, **not** real Tor anonymity or live circuit operation.
+2. **Python API first** — v0.2 exposes typed async in-process MonitoringProfile services; no default HTTP listener/framework, Darkula user accounts, tenants or implicit network API. A future HTTP adapter can reuse exactly the same business services. Global caller correlation ID resolves to internal MonitoringProfile UUID.
+3. **External secret storage** — Darkula owns a provider-neutral trusted `SecretResolver` SPI and source/endpoint access state, but does not implement an encrypted vault. Operators provision accounts and secrets manually in a secure external backend; Postgres stores scoped references only. Resolution is just-in-time, and the sandbox receives only one execution-scoped credential, never a vault token. Provisioning alone does not grant READY.
+4. **Durable operator actions before promotion and authenticated collection** — A PostgreSQL-backed operator-action inbox with typed DECISION/TASK requests, immutable transition/decision evidence, optimistic target revision, deduplication, trusted Python API and local CLI, and transactional-outbox `operator.action_required` events. Notifications are optional and never the authoritative queue; CI can test fake decisions but cannot authorize production actions.
+5. **Qualification ≠ promotion ≠ activation** — Qualification produces a decision/evidence, never Source creation or collection. Explicit human approval of a current, qualified candidate creates a durable inactive Source and reviewed endpoints transactionally, with candidate PROMOTED linkage. A separate current-scope approval activates endpoints and CollectionPolicy; credentials and per-execution network grants are independent additional conditions. No automatic v0.2 promotion/activation from an LLM or registry.
+6. **Offline functional vs live-qualified v0.2** — Mandatory functional qualification extends the existing Fake World (synthetic registries, onion/HTTPS, credentials, operator decisions, aliases, profiles, adversarial cases) while using the **real** Darkula application, PostgreSQL/Redpanda and Podman/Chromium components. The real Tor relay and external providers are deterministic fake boundaries only. Independently approved, executed live HTTPS/Tor smoke forms a separately tracked milestone, not a mandatory Codegrinder completion gate. Missing live cases are NOT_RUN, not PASS.
+7. **Separate projected vs delivered documentation** — The approved target is isolated in `docs/architecture/phase2/`. The canonical architecture/domain/security/config/testing/Fake World docs describe **currently delivered** behavior. D27-D merges only actually verified Phase 2 deliverables into the canonical docs, resolves conflicts and archives/marks the projected documents superseded. This design-to-delivered merge requires normal Codegrinder verify/review/CI and does not modify historical PRs.
+
+**Final PR decomposition:** D21-A/B/C; D22-A/B/C; DOP-A/B; DPM-A/B; D24; D25-A/B/C; D23; D26-A/B/C/D/E; D27-A/B/C/D. Eliminate artificial dependencies of D22-A on Tor, D24 on recursive discovery, D23 on profile APIs and D26-A on semantic recognition. All new approval/credential/promotion work depends only on actual, ordered prerequisites. The Codegrinder executable roadmap has exactly 24 PENDING entries until work is implemented.
 
 ## Release objective
 
@@ -18,7 +32,7 @@ The [v0.1 roadmap](ROADMAP_V01.md) records PRs 1–16 as delivered. Existing com
 - `CrawlerController` + `PodmanSandbox` + `CrawlerRuntime` with authorization and isolation;
 - Redpanda/DataStream, transactional outbox, ObjectStore, normalization, deterministic/semantic/geographic/relationship extraction, SourceAnalyst, OTEL, evaluation, and Fake World.
 
-**The baseline is not live darknet collection:** current sandbox/browser verification uses Fake World, has no authorized general Internet/Tor egress, and does not have autonomous source discovery, MonitoringProfiles, or source-management API. See [Production Readiness](PRODUCTION_READINESS.md). Do not represent v0.1's local integration validation as production readiness.
+**Current baseline (after Phase 1):** Darkula has structured registry import, deterministic candidate admission/qualification and a separately gated, default-off controlled public HTTPS transport (PR20). Its ordinary integration tests use Fake World, and no general Internet or Tor egress, automated recursive discovery, MonitoringProfiles or source-management HTTP API exists. See [Production Readiness](PRODUCTION_READINESS.md). Do not represent v0.1's local integration validation as production readiness.
 
 ## Non-negotiable architectural invariants
 
@@ -38,10 +52,10 @@ The [v0.1 roadmap](ROADMAP_V01.md) records PRs 1–16 as delivered. Existing com
 ## Planned capability flow
 
 1. Structured registries (starting with RansomLook) and, later, collected-content discovery emit normalized **DiscoveryObservations** with locator, method, provider/source reference, timestamps, and evidence.
-2. **SourceDiscoveryService** validates and deduplicates observations, reconciles known candidates/endpoints, and persists new `SourceCandidate` records. An unresolved source name without a concrete locator remains an unresolved reference, not an authorized crawl candidate.
+2. **SourceDiscoveryService** validates and persists observations; the distinct delivered **CandidateAdmissionService** performs subsequent bounded candidate/endpoint reconciliation and creates the allowed `SourceCandidate` records. An unresolved source name without a concrete locator remains an unresolved reference, not an authorized crawl candidate.
 3. A trusted **CandidateQualificationPolicy** routes admitted candidates: `REGISTRY_POLICY` can deterministically qualify eligible structured records with complete evidence; insufficient, ambiguous or contradictory records use `AGENT_RECON` via the existing ReconCoordinator, or remain pending. Both paths create a durable qualification decision; only actual agent reconnaissance creates a `ReconAssessment`. Neither path automatically promotes a candidate.
 4. Reconnaissance preserves a separate, persistent access-readiness assessment. Sources requiring login without an authorized provisioned credential move to `CREDENTIALS_PENDING` instead of being rejected for lack of access. An operator provisions external-source accounts and credentials manually; the candidate may be qualified using available evidence or remain pending further reconnaissance.
-5. Explicit promotion/approval creates a managed `Source`, `SourceEndpoint`, and `CollectionPolicy` as separately authorized steps.
+5. A durable operator-action request asks for **explicit candidate promotion approval**; its accepted transactional result creates a managed **INACTIVE** `Source` and reviewed **INACTIVE** `SourceEndpoint` records, with exact candidate-to-Source linkage and PROMOTED event/status. A **second independently approved operator action** activates endpoints and an authorized `CollectionPolicy` (with current access/transport checks); promotion never activates collection.
 6. **Existing SourceCollectionService** performs deterministic, policy-bounded collection using HTTPS/Tor transport capability added to the sandbox.
 7. Ingestion/normalization/extraction/SourceAnalyst persist source-owned history; an independent **profile-matching** path evaluates evidence against MonitoringProfiles.
 8. Profile-scoped programmatic operations address profiles by `monitoring_profile_id`. A dedicated correlation lookup resolves globally unique `correlation_id` to that UUID.
@@ -58,10 +72,15 @@ Collected references-+                                       |
                                                              |
                                                    QUALIFIED or pending
                                                              |
-                                              explicit promotion
+                                             operator approval
                                                              |
                                                              v
-                                      Source + Endpoint + CollectionPolicy
+                                      Source + Endpoint (INACTIVE)
+                                                             |
+                                              separate activation
+                                                             |
+                                                             v
+                                                CollectionPolicy
                                                              |
                                                    Sandbox / HTTPS or Tor
                                                              |
