@@ -4,7 +4,7 @@
 
 ## Approved projected components
 
-- [Podman and test ObjectStore lifecycle](PODMAN_RESOURCE_MANAGEMENT.md): first DPOD-A/B prerequisites, container/network/volume and separate local integration-test artifact cleanup, orphan recovery, image/cache scope and disk budget checks.
+- [Podman and test ObjectStore lifecycle](PODMAN_RESOURCE_MANAGEMENT.md): DPOD-FIX-A/B/C corrective prerequisites followed by DPOD-A/B, container/network/volume and separate local integration-test artifact cleanup, orphan recovery, image/cache scope and disk budget checks.
 - [System boundaries and acceptance](SYSTEM_DESIGN.md): qualification, operator requests, promotion, activation, profiles and releases.
 - [Tor transport](TOR_TRANSPORT.md): persistent shared Tor service, per-execution gateway, circuit isolation and transport gates.
 - [Operator actions and promotion](OPERATOR_ACTIONS_AND_PROMOTION.md): PostgreSQL inbox, decision and task lifecycle, CLI, outbox notifications, Source promotion and collection activation.
