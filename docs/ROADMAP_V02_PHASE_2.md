@@ -1,7 +1,7 @@
 # Darkula v0.2 — Phase 2: Codegrinder Execution Roadmap
 
 version: 2
-roadmap-revision: darkula-v02-phase2-r4
+roadmap-revision: darkula-v02-phase2-r5
 base-branch: main
 command-timeout-seconds: 7200
 merge-mode: auto
@@ -10,16 +10,118 @@ required-checks:
 - Security gates
 - Integration gates (Podman PostgreSQL + Redpanda)
 
-## DPOD-A: Reliable Podman and integration ObjectStore teardown (P0)
+## DPOD-FIX-A: Isolate integration Podman from development and legacy resources (P0)
 
 ### Status
 pending
 
 ### Goal
-Repair Darkula's existing rootless Podman test infrastructure so cleanup failures cannot be silently ignored. Replace the `./build.sh --intg` trap's suppressed `|| true` teardown contract with authoritative preservation of BOTH primary test status and each cleanup result; any test or mandatory cleanup failure must make the final check nonzero with sanitized diagnostics. Add bounded run-scoped identity, verified exact-owned resource tracking, safe detection and reconciliation of provably abandoned test resources, and a host-level concurrency/lease contract that refuses active or ambiguous cleanup. Reuse `scripts/darkula_crawler.sh`, `scripts/darkula_postgres.sh`, `scripts/darkula_redpanda.sh`, `scripts/darkula_observability.sh`, the PR20-F1 PodmanSandbox ownership/cleanup guarantees and existing Fake World harness. **Also repair filesystem-backed integration ObjectStore cleanup:** the existing real-artifact vertical slices use `LocalFileObjectStore(tmp_path / "objects")`, which is outside Podman and not guaranteed to be deleted after a successful test run. Introduce an isolated, manifest/lease-bound, test-run-owned local ObjectStore root and shared pytest fixture; adapt existing real-artifact integration slices to use it rather than relying on pytest temporary-path retention. Enforce safe per-test teardown and an integration EXIT fallback, verify exact absence, and recover only provably abandoned run-owned roots on a later preflight. Never delete development `var/darkula/objects`, a production store, other tests' directories, or remote S3/R2 buckets. Preserve persistent operator-managed resources and avoid any global prune. Detailed design, failure classification, allowed recovery and STOP rules are binding in [the projected Podman resource-management architecture](architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md). Deliver two separately independently verifiable host-only qualification scripts: `scripts/qualify-v02-podman-teardown.sh` and `scripts/qualify-v02-objectstore-teardown.sh`, with sanitized Codegrinder `CODEGRINDER_CHECK_ARTIFACT_DIR/result.json` evidence.
+Give `./build.sh --intg` and its child processes a single, explicitly selected, reusable rootless Podman test store. Prove the boundary before the first service start or cleanup, including on a host whose ordinary store contains an old PostgreSQL volume or run-labeled containers without a manifest. Leave the ordinary store and manual service commands alone. Implement the [isolation contract and decision matrix](architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md#corrective-prerequisites) on the current base. Use the existing real services, port mappings and Fake World suite. Do not depend on files or state from the suspended worktree.
 
 ### Dependencies
 - none
+
+### Acceptance
+- A host-scoped nonblocking lock and verified test-store identity precede any mutation. Every shell, Python, pytest, nested Podman and cleanup path stays in the same scope. Ambiguous configuration, shared paths, remote connections, unavailable rootless operation, occupied host ports or lost isolation stop safely. No default-store fallback or per-attempt store growth is possible.
+- Existing inactive resources outside the proven test boundary can coexist with a complete real integration run. Active conflicts still fail. Inside the boundary, this first increment admits only clean service slots. Preserve unexpected occupants, including tokenless volumes, without attaching to them. Failed preflight never arms legacy destructive cleanup.
+- Agents can run deterministic tests with fake Podman and port probes. Independent VERIFY exercises real rootless isolation on the supported host, including Podman 4.9.3 compatibility, two successive invocations, nested clients, an externally held lock, port conflict, and two controlled stores with same-name sentinels. No operator data serves as a negative control.
+- The new isolation gate emits the binding private check evidence and proves no change to sentinel identities, data or attachments, including after failed setup. Limit changes to the sandbox adapter to forwarding and verifying the selected test context. Preserve existing manual start/stop/clean behavior and all integration assertions. Document setup, capacity cost and safe refusal in testing and operations guidance.
+
+### Allowed Paths
+- build.sh
+- scripts/**
+- src/darkula/infrastructure/sandbox/podman.py
+- tests/**
+- docs/TESTING.md
+- docs/CODEGRINDER.md
+- docs/architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md
+
+### Checks
+- ./build.sh --qa
+- host-only: ./build.sh --sec
+- host-only: bash scripts/qualify-v02-podman-isolation.sh
+- host-only: ./build.sh --intg
+- git diff --check
+
+## DPOD-FIX-B: Persist run ownership and recover abandoned test resources (P0)
+
+### Status
+pending
+
+### Goal
+Give the isolated harness one durable run registry, resource identity model and recovery path shared by integration and qualification. Implement the [recovery rules](architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md#corrective-prerequisites) in the actual service and test lifecycles on the merged base. A killed test, failed service start or failed cleanup must leave enough trusted evidence for safe reconciliation on the next invocation. Keep filesystem ObjectStore teardown and final combined qualification with DPOD-A.
+
+### Dependencies
+- DPOD-FIX-A
+
+### Acceptance
+- Persist a private store-bound manifest and lease before provisioning, then durable creation intent and identity for each temporary container, network and volume. Include short-lived test and qualification resources. Use full immutable IDs where provided and a fresh per-volume `darkula.volume.instance` token. Validate exact names, expected labels, scope, use references and owner liveness immediately before each mutation.
+- Preflight automatically recovers provably abandoned runs under the same lock, including after worktree changes, partial creation and interrupted cleanup. Repeated recovery is idempotent. Missing, malformed, mismatched or active ownership evidence never permits adoption, deletion or relabeling. Keep the manifest until final exact absence is verified.
+- Reuse the same implementation for service startup, teardown and recovery. Check real Podman 4.9.3 inspect and existence semantics. Distinguish absence from command failure, timeouts, unsupported metadata, replacement, an in-use network, stopped container references and a mounted volume. Preserve PR20-F1 containment and manual resources.
+- Real rootless tests inject interruptions at durable boundaries and verify recovery from a fresh process without manual removal. Include post-create/pre-confirm interruption, death with a live child, restart with fresh runtime state, concurrent admission, repeated cleanup, incomplete inventory, and a replacement under the same name. Each refusal proves no unsafe side effect. Keep deterministic negative controls in QA and private result evidence for the real gate.
+
+### Allowed Paths
+- build.sh
+- scripts/**
+- src/darkula/infrastructure/sandbox/**
+- tests/**
+- docs/TESTING.md
+- docs/CODEGRINDER.md
+- docs/architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md
+
+### Checks
+- ./build.sh --qa
+- host-only: ./build.sh --sec
+- host-only: bash scripts/qualify-v02-podman-isolation.sh
+- host-only: bash scripts/qualify-v02-podman-recovery.sh
+- host-only: ./build.sh --intg
+- git diff --check
+
+## DPOD-FIX-C: Make integration failures diagnosable and qualification self-cleaning (P0)
+
+### Status
+pending
+
+### Goal
+Make the integration runner and qualification harness use the merged isolation and recovery contracts. Preserve the initiating failure, each cleanup result and final inventory in independent sanitized evidence. Close the failure classes behind PostgreSQL and observability startup failures, nested integration exit 2, failed interrupted-run recovery and the next run's unknown-resource stop. Use the [case and result contract](architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md#corrective-prerequisites) and real local services. Do not assume that an assertion proves a missing prerequisite.
+
+### Dependencies
+- DPOD-FIX-B
+
+### Acceptance
+- Replace suppressed integration teardown errors with independent bounded outcomes. Retain component, phase, safe cause, exit/timeout and whether provisioning or tests ran. Distinguish failed inspection from absence and readiness failure from an assertion. Attempt every independent safe cleanup, preserve the original error, verify final inventory and fail on any mandatory failure.
+- The qualification parent owns exact fixtures and cleanup even when a child exits unexpectedly or a recovery assertion fails. Use separate child evidence directories, lease handoff and deterministic synchronization. Never hold a lock needed by the child. Prove actual recovery before fallback cleanup. A fallback cannot convert a failed case to success.
+- Exercise normal real integration, PostgreSQL and observability startup failures, combined primary/cleanup failures, mid-run termination and an interrupted qualification parent. Assert the intended fault occurred, collect the matching child result, and run a subsequent clean integration without manual repair. Negative cases cannot leave untracked containers, volumes, networks, leases or stale control state.
+- Check the complete version-1 result mapping, redaction, unsafe artifact paths and nested-result integrity with deterministic tests and real host evidence. A reproducible harness defect routes to TEST_FAILURE, a demonstrated prerequisite failure to ENVIRONMENT_FAILURE, and uncertain identity or evidence to UNKNOWN. Preserve all original DPOD-A gates for final integration.
+
+### Allowed Paths
+- build.sh
+- scripts/**
+- tests/**
+- config/observability/**
+- docs/TESTING.md
+- docs/CODEGRINDER.md
+- docs/architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md
+
+### Checks
+- ./build.sh --qa
+- host-only: ./build.sh --sec
+- host-only: bash scripts/qualify-v02-podman-isolation.sh
+- host-only: bash scripts/qualify-v02-podman-recovery.sh
+- host-only: bash scripts/qualify-v02-podman-failures.sh
+- host-only: ./build.sh --intg
+- git diff --check
+
+## DPOD-A: Reliable Podman and integration ObjectStore teardown (P0)
+
+### Status
+SUSPENDED
+
+### Goal
+Repair Darkula's existing rootless Podman test infrastructure so cleanup failures cannot be silently ignored. Replace the `./build.sh --intg` trap's suppressed `|| true` teardown contract with authoritative preservation of BOTH primary test status and each cleanup result; any test or mandatory cleanup failure must make the final check nonzero with sanitized diagnostics. Add bounded run-scoped identity, verified exact-owned resource tracking, safe detection and reconciliation of provably abandoned test resources, and a host-level concurrency/lease contract that refuses active or ambiguous cleanup. Reuse `scripts/darkula_crawler.sh`, `scripts/darkula_postgres.sh`, `scripts/darkula_redpanda.sh`, `scripts/darkula_observability.sh`, the PR20-F1 PodmanSandbox ownership/cleanup guarantees and existing Fake World harness. **Also repair filesystem-backed integration ObjectStore cleanup:** the existing real-artifact vertical slices use `LocalFileObjectStore(tmp_path / "objects")`, which is outside Podman and not guaranteed to be deleted after a successful test run. Introduce an isolated, manifest/lease-bound, test-run-owned local ObjectStore root and shared pytest fixture; adapt existing real-artifact integration slices to use it rather than relying on pytest temporary-path retention. Enforce safe per-test teardown and an integration EXIT fallback, verify exact absence, and recover only provably abandoned run-owned roots on a later preflight. Never delete development `var/darkula/objects`, a production store, other tests' directories, or remote S3/R2 buckets. Preserve persistent operator-managed resources and avoid any global prune. Detailed design, failure classification, allowed recovery and STOP rules are binding in [the projected Podman resource-management architecture](architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md). Deliver two separately independently verifiable host-only qualification scripts: `scripts/qualify-v02-podman-teardown.sh` and `scripts/qualify-v02-objectstore-teardown.sh`, with sanitized Codegrinder `CODEGRINDER_CHECK_ARTIFACT_DIR/result.json` evidence.
+
+### Dependencies
+- DPOD-FIX-C
 
 ### Acceptance
 - Failed testing or failed cleanup always results in a failed integration gate; both failure classes and cleanup results remain independently diagnosable without exposing sensitive data.

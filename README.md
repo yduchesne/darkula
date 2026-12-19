@@ -114,7 +114,7 @@ These boundaries allow deterministic test implementations to exercise applicatio
 - [Evaluations](docs/EVALUATIONS.md): Describes evaluation strategy for model-backed behavior.
 - [v0.1 Roadmap](docs/ROADMAP_V01.md): Records the completed PR 1–16 scope.
 - [v0.2 Phase 1](docs/ROADMAP_V02_PHASE_1.md): Completed historical PRs 17–20, trusted without Codegrinder replay.
-- [v0.2 Phase 2](docs/ROADMAP_V02_PHASE_2.md): Codegrinder execution roadmap of 26 pending work items DPOD-A through D27-D, starting with Podman lifecycle and disk-safety prerequisites, followed by DOP and DPM.
+- [v0.2 Phase 2](docs/ROADMAP_V02_PHASE_2.md) starts with three Podman corrective PRs before the suspended DPOD-A, followed by DPOD-B and the remaining v0.2 work. See the [Codegrinder run instructions](docs/CODEGRINDER.md#preflight-and-operation) for the original checkpoint.
 - [Projected Phase 2 architecture](docs/architecture/phase2/README.md): Approved future design, **not** current implementation; canonical documentation will be reconciled at final D27-D.
 - [Projected Podman resource management](docs/architecture/phase2/PODMAN_RESOURCE_MANAGEMENT.md): DPOD-A/B teardown, safe reclamation and storage guard; **not yet implemented**.
 - [Codegrinder operations](docs/CODEGRINDER.md): Project configuration, prompt/guide resolution, validation and run workflow.
